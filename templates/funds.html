@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Funds - Smart Mutual Fund{% endblock %}
+
+{% block extra_css %}
+<style>
+.funds-header { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; padding: 40px 30px; border-radius: 20px; margin-bottom: 30px; }
+.funds-header h1 { font-size: 28px; margin-bottom: 10px; }
+.funds-filters { background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.filter-group label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 5px; }
+.funds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
+.fund-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); transition: all 0.3s; border: 2px solid transparent; }
+.fund-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-color: #3b82f6; }
+.fund-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+.fund-name { font-size: 18px; font-weight: 600; color: #1f2937; margin-bottom: 5px; }
+.fund-category { display: inline-block; padding: 4px 12px; background: #e0e7ff; color: #1e40af; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.fund-nav { text-align: right; }
+.fund-nav .label { font-size: 12px; color: #6b7280; }
+.fund-nav .value { font-size: 20px; font-weight: bold; color: #1f2937; }
+.fund-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; margin: 15px 0; }
+.fund-detail-item .label { font-size: 12px; color: #6b7280; }
+.fund-detail-item .value { font-size: 16px; font-weight: 600; color: #1f2937; }
+.fund-detail-item .value.positive { color: #10b981; }
+.fund-detail-item .value.negative { color: #ef4444; }
+.risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.risk-low { background: #d1fae5; color: #065f46; }
+.risk-moderate { background: #fef3c7; color: #92400e; }
+.risk-high { background: #fee2e2; color: #991b1b; }
+.risk-very-high { background: #fecaca; color: #7f1d1d; }
+.fund-actions { display: flex; gap: 10px; }
+.fund-actions .btn { flex: 1; text-align: center; }
+.no-funds { text-align: center; padding: 60px 20px; background: white; border-radius: 15px; }
+.no-funds i { font-size: 60px; color: #d1d5db; margin-bottom: 20px; }
+.no-funds h3 { color: #374151; margin-bottom: 10px; }
+.no-funds p { color: #6b7280; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="funds-header">
+        <h1>Explore Mutual Funds</h1>
+        <p>Browse and compare our curated selection of high-performing mutual funds</p>
+    </div>
+    
+    <div class="funds-filters">
+        <form method="GET" action="{{ url_for('funds') }}">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Search Funds</label>
+                    <input type="text" name="search" class="form-control" placeholder="Search by name" value="{{ request.args.get('search', '') }}">
+                </div>
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select name="category" class="form-control">
+                        <option value="">All Categories</option>
+                        <option value="Equity" {{ 'selected' if request.args.get('category') == 'Equity' }}>Equity</option>
+                        <option value="Debt" {{ 'selected' if request.args.get('category') == 'Debt' }}>Debt</option>
+                        <option value="Hybrid" {{ 'selected' if request.args.get('category') == 'Hybrid' }}>Hybrid</option>
+                        <option value="ELSS" {{ 'selected' if request.args.get('category') == 'ELSS' }}>ELSS</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Risk Level</label>
+                    <select name="risk_level" class="form-control">
+                        <option value="">All Risk Levels</option>
+                        <option value="Low" {{ 'selected' if request.args.get('risk_level') == 'Low' }}>Low</option>
+                        <option value="Moderate" {{ 'selected' if request.args.get('risk_level') == 'Moderate' }}>Moderate</option>
+                        <option value="High" {{ 'selected' if request.args.get('risk_level') == 'High' }}>High</option>
+                        <option value="Very High" {{ 'selected' if request.args.get('risk_level') == 'Very High' }}>Very High</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Sort By</label>
+                    <select name="sort" class="form-control">
+                        <option value="return_1yr_desc" {{ 'selected' if request.args.get('sort') == 'return_1yr_desc' }}>Highest Return</option>
+                        <option value="return_1yr_asc" {{ 'selected' if request.args.get('sort') == 'return_1yr_asc' }}>Lowest Return</option>
+                        <option value="nav_asc" {{ 'selected' if request.args.get('sort') == 'nav_asc' }}>Lowest NAV</option>
+                        <option value="nav_desc" {{ 'selected' if request.args.get('sort') == 'nav_desc' }}>Highest NAV</option>
+                        <option value="name_asc" {{ 'selected' if request.args.get('sort') == 'name_asc' }}>Name (A-Z)</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-filter"></i> Apply Filters</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    {% if funds %}
+    <div class="funds-grid">
+        {% for fund in funds %}
+        <div class="fund-card">
+            <div class="fund-card-header">
+                <div>
+                    <div class="fund-name">{{ fund.fund_name }}</div>
+                    <span class="fund-category">{{ fund.category }}</span>
+                </div>
+                <div class="fund-nav">
+                    <div class="label">NAV</div>
+                    <div class="value">₹{{ "%.2f"|format(fund.nav) }}</div>
+                </div>
+            </div>
+            <div class="fund-details">
+                <div class="fund-detail-item">
+                    <div class="label">1 Year Return</div>
+                    <div class="value {{ 'positive' if fund.return_1yr > 0 else 'negative' }}">{{ "+%.1f"|format(fund.return_1yr) if fund.return_1yr > 0 else "%.1f"|format(fund.return_1yr) }}%</div>
+                </div>
+                <div class="fund-detail-item">
+                    <div class="label">3 Year Return</div>
+                    <div class="value {{ 'positive' if fund.return_3yr > 0 else 'negative' }}">{{ "+%.1f"|format(fund.return_3yr) if fund.return_3yr > 0 else "%.1f"|format(fund.return_3yr) }}%</div>
+                </div>
+                <div class="fund-detail-item">
+                    <div class="label">Min Investment</div>
+                    <div class="value">₹{{ fund.min_investment }}</div>
+                </div>
+                <div class="fund-detail-item">
+                    <div class="label">Risk Level</div>
+                    <span class="risk-badge {{ 'risk-low' if fund.risk_level == 'Low' else 'risk-moderate' if fund.risk_level == 'Moderate' else 'risk-high' if fund.risk_level == 'High' else 'risk-very-high' }}">{{ fund.risk_level }}</span>
+                </div>
+                <div class="fund-detail-item">
+                    <div class="label">Expense Ratio</div>
+                    <div class="value">{{ fund.expense_ratio }}%</div>
+                </div>
+                <div class="fund-detail-item">
+                    <div class="label">Fund Manager</div>
+                    <div class="value" style="font-size: 14px;">{{ fund.fund_manager }}</div>
+                </div>
+            </div>
+            <div class="fund-actions">
+                <a href="{{ url_for('fund_details', fund_id=fund.fund_id) }}" class="btn btn-outline"><i class="fas fa-eye"></i> Details</a>
+                <a href="{{ url_for('invest', fund_id=fund.fund_id) }}" class="btn btn-primary"><i class="fas fa-plus"></i> Invest</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-funds">
+        <i class="fas fa-search"></i>
+        <h3>No Funds Found</h3>
+        <p>Try adjusting your filters to find more funds</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

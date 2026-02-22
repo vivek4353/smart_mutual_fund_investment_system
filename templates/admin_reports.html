@@ -1,0 +1,1426 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Reports - Admin{% endblock %}
+
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --primary-dark: #5a67d8;
+        --secondary: #48bb78;
+        --danger: #f56565;
+        --warning: #ed8936;
+        --info: #4299e1;
+        --dark: #2d3748;
+        --light: #f7fafc;
+        --border: #e2e8f0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-change {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .stat-change.positive {
+        color: var(--secondary);
+    }
+
+    .stat-change.negative {
+        color: var(--danger);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .stat-icon.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .stat-icon.green { background: linear-gradient(135deg, #48bb78, #38a169); }
+    .stat-icon.orange { background: linear-gradient(135deg, #ed8936, #dd6b20); }
+    .stat-icon.red { background: linear-gradient(135deg, #f56565, #e53e3e); }
+    .stat-icon.purple { background: linear-gradient(135deg, #9f7aea, #805ad5); }
+
+    /* Filters Section */
+    .filters-section {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+
+    .filters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .filters-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-input,
+    .filter-select {
+        padding: 0.75rem;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--secondary), #38a169);
+        color: white;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, var(--warning), #dd6b20);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, var(--danger), #e53e3e);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #e3e6f0;
+        color: var(--dark);
+    }
+
+    .btn-icon {
+        padding: 0.5rem;
+        border-radius: 8px;
+        background: #e3e6f0;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--dark);
+    }
+
+    .btn-icon:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-icon.primary { color: var(--primary); }
+    .btn-icon.success { color: var(--secondary); }
+    .btn-icon.warning { color: var(--warning); }
+    .btn-icon.danger { color: var(--danger); }
+
+    /* Reports Table */
+    .reports-table-container {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        overflow-x: auto;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .reports-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .reports-table th {
+        background: rgba(102, 126, 234, 0.1);
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--dark);
+        border-bottom: 2px solid var(--border);
+    }
+
+    .reports-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .reports-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .reports-table tbody tr:hover {
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .report-id {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .report-type {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .type-financial {
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary);
+    }
+
+    .type-user {
+        background: rgba(72, 187, 120, 0.1);
+        color: var(--secondary);
+    }
+
+    .type-transaction {
+        background: rgba(237, 137, 54, 0.1);
+        color: var(--warning);
+    }
+
+    .type-investment {
+        background: rgba(66, 153, 225, 0.1);
+        color: var(--info);
+    }
+
+    .type-compliance {
+        background: rgba(245, 101, 101, 0.1);
+        color: var(--danger);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-generated {
+        background: rgba(72, 187, 120, 0.1);
+        color: var(--secondary);
+    }
+
+    .status-scheduled {
+        background: rgba(237, 137, 54, 0.1);
+        color: var(--warning);
+    }
+
+    .status-processing {
+        background: rgba(66, 153, 225, 0.1);
+        color: var(--info);
+    }
+
+    .status-failed {
+        background: rgba(245, 101, 101, 0.1);
+        color: var(--danger);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Chart Container */
+    .chart-container {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        margin-bottom: 2rem;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .chart-options {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chart-option {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .chart-option:hover {
+        background: rgba(102, 126, 234, 0.2);
+    }
+
+    .chart-option.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 400px;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #718096;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        background: rgba(0, 0, 0, 0.1);
+        color: var(--dark);
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    /* Notification */
+    .notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        z-index: 3000;
+    }
+
+    .notification-success {
+        background: linear-gradient(135deg, var(--secondary), #38a169);
+    }
+
+    .notification-danger {
+        background: linear-gradient(135deg, var(--danger), #e53e3e);
+    }
+
+    .notification-warning {
+        background: linear-gradient(135deg, var(--warning), #dd6b20);
+    }
+
+    .notification-info {
+        background: linear-gradient(135deg, var(--info), #3182ce);
+    }
+
+    /* Report Templates */
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .template-card {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .template-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+    }
+
+    .template-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .template-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary);
+    }
+
+    .template-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: var(--primary);
+        color: white;
+    }
+
+    .template-name {
+        font-weight: bold;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .template-description {
+        font-size: 0.875rem;
+        color: #718096;
+        margin-bottom: 1rem;
+    }
+
+    .template-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #718096;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filters-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .reports-table {
+            font-size: 0.875rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex gap-2">
+        <button class="btn btn-info" id="generateAllReports" title="Generate all report types at once">
+            <i class="fas fa-layer-group"></i> Generate All
+        </button>
+        <button class="btn btn-success" id="generateReport">
+            <i class="fas fa-magic"></i> Generate Report
+        </button>
+        <button class="btn btn-primary" id="scheduleReport">
+            <i class="fas fa-calendar-plus"></i> Schedule
+        </button>
+        <button class="btn btn-warning" id="updateAllData" title="Update all statistics and NAV values">
+            <i class="fas fa-sync-alt"></i> Update All
+        </button>
+        <button class="btn btn-secondary" id="exportReport">
+            <i class="fas fa-download"></i> Export
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ "{:,.0f}".format(total_investments|default(0)) }}</div>
+                <div class="stat-label">Total Investment Value</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>{{ total_users|default(0) }} users</span>
+                </div>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-file-alt"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ generated_today|default(0) }}</div>
+                <div class="stat-label">Reports Generated Today</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Real-time data</span>
+                </div>
+            </div>
+            <div class="stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ scheduled_reports|default(0) }}</div>
+                <div class="stat-label">Scheduled Reports</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-clock"></i>
+                    <span>Active schedules</span>
+                </div>
+            </div>
+            <div class="stat-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ failed_reports|default(0) }}</div>
+                <div class="stat-label">Failed Reports</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Needs attention</span>
+                </div>
+            </div>
+            <div class="stat-icon red">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <div class="filters-header">
+        <h3 class="filters-title">Report Filters</h3>
+    </div>
+    <form method="GET" action="{{ url_for('admin_reports') }}">
+    <div class="filters-grid">
+        <div class="filter-group">
+            <label class="filter-label">Report Type</label>
+            <select class="filter-select" name="type" id="reportType">
+                <option value="">All Types</option>
+                <option value="investment" {% if report_type == 'investment' %}selected{% endif %}>Investment</option>
+                <option value="redemption">Redemption</option>
+                <option value="transaction">Transaction</option>
+                <option value="user">User Analytics</option>
+                <option value="financial">Financial Summary</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Date From</label>
+            <input type="date" class="filter-input" name="date_from" value="{{ request.args.get('date_from', '') }}">
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Date To</label>
+            <input type="date" class="filter-input" name="date_to" value="{{ request.args.get('date_to', '') }}">
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Format</label>
+            <select class="filter-select" id="reportFormat">
+                <option value="">All Formats</option>
+                <option value="pdf">PDF</option>
+                <option value="excel">Excel</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+            </select>
+        </div>
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-filter"></i> Apply Filters
+        </button>
+        <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">
+            <i class="fas fa-undo"></i> Reset
+        </a>
+    </div>
+    </form>
+</div>
+
+<!-- Report Templates -->
+<div class="filters-section">
+    <div class="filters-header">
+        <h3 class="filters-title">Report Templates</h3>
+    </div>
+    <div class="templates-grid">
+        <div class="template-card" onclick="quickGenerate('financial', 'Monthly Financial Report')">
+            <div class="template-header">
+                <div class="template-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <span class="template-badge">Popular</span>
+            </div>
+            <div class="template-name">Monthly Financial Report</div>
+            <div class="template-description">Comprehensive financial summary with revenue, expenses, and profit analysis</div>
+            <div class="template-meta">
+                <span><i class="fas fa-users"></i> {{ total_users|default(0) }} users</span>
+                <span><i class="fas fa-rupee-sign"></i> {{ "{:,.0f}".format(total_investments|default(0)) }}</span>
+            </div>
+        </div>
+        <div class="template-card" onclick="quickGenerate('user', 'User Activity Report')">
+            <div class="template-header">
+                <div class="template-icon" style="background: rgba(72, 187, 120, 0.1); color: var(--secondary);">
+                    <i class="fas fa-user-chart"></i>
+                </div>
+                <span class="template-badge">New</span>
+            </div>
+            <div class="template-name">User Activity Report</div>
+            <div class="template-description">Detailed user engagement metrics and behavior analysis</div>
+            <div class="template-meta">
+                <span><i class="fas fa-users"></i> {{ active_users|default(0) }} active</span>
+                <span><i class="fas fa-star"></i> 4.6</span>
+            </div>
+        </div>
+        <div class="template-card" onclick="quickGenerate('transaction', 'Transaction Summary')">
+            <div class="template-header">
+                <div class="template-icon" style="background: rgba(237, 137, 54, 0.1); color: var(--warning);">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+            </div>
+            <div class="template-name">Transaction Summary</div>
+            <div class="template-description">Complete transaction overview with filtering and categorization</div>
+            <div class="template-meta">
+                <span><i class="fas fa-chart-line"></i> {{ transactions|length }} transactions</span>
+                <span><i class="fas fa-star"></i> 4.7</span>
+            </div>
+        </div>
+        <div class="template-card" onclick="quickGenerate('investment', 'Investment Performance')">
+            <div class="template-header">
+                <div class="template-icon" style="background: rgba(66, 153, 225, 0.1); color: var(--info);">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+            <div class="template-name">Investment Performance</div>
+            <div class="template-description">Portfolio analysis with returns, risk metrics, and benchmarks</div>
+            <div class="template-meta">
+                <span><i class="fas fa-fund"></i> {{ total_funds|default(0) }} funds</span>
+                <span><i class="fas fa-star"></i> 4.9</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Table -->
+<div class="reports-table-container">
+    <div class="table-header">
+        <h2 class="table-title">Generated Reports</h2>
+        <div class="table-actions">
+            <button class="btn btn-secondary" id="refreshReports">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+    </div>
+    <table class="reports-table">
+        <thead>
+            <tr>
+                <th>Report ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Format</th>
+                <th>Generated By</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if reports %}
+                {% for r in reports %}
+                <tr>
+                    <td><span class="report-id">RPT-{{ r.report_id }}</span></td>
+                    <td>{{ r.report_name }}</td>
+                    <td>
+                        <span class="report-type type-{{ r.report_type }}">
+                            {{ r.report_type|title }}
+                        </span>
+                    </td>
+                    <td>{{ r.report_format }}</td>
+                    <td>Admin</td>
+                    <td>{{ r.created_at.strftime('%b %d, %Y') if r.created_at else 'N/A' }}</td>
+                    <td>
+                        <span class="status-badge status-{{ r.status|lower }}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon primary" title="Download" onclick="downloadReport('{{ r.report_id }}')">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn-icon success" title="View" onclick="viewReport('{{ r.report_id }}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon danger" title="Delete" onclick="deleteReport('{{ r.report_id }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: #718096;">
+                    <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                    No reports generated yet. Click "Generate Report" to create one.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Transaction Data Table -->
+<div class="reports-table-container">
+    <div class="table-header">
+        <h2 class="table-title">Transaction Data ({{ report_type|title }} Report)</h2>
+    </div>
+    <table class="reports-table">
+        <thead>
+            <tr>
+                <th>Transaction ID</th>
+                <th>User</th>
+                <th>Fund</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Units</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if transactions %}
+                {% for t in transactions[:20] %}
+                <tr>
+                    <td><span class="report-id">{{ t.reference_id|default('TXN-' ~ t.transaction_id) }}</span></td>
+                    <td>{{ t.user.full_name if t.user else 'N/A' }}</td>
+                    <td>{{ t.fund.fund_name if t.fund else 'N/A' }}</td>
+                    <td>
+                        <span class="report-type type-{{ t.transaction_type|lower }}">
+                            {{ t.transaction_type }}
+                        </span>
+                    </td>
+                    <td>₹{{ t.amount|round(2) }}</td>
+                    <td>{{ t.units|round(3) if t.units else 'N/A' }}</td>
+                    <td>{{ t.date_time.strftime('%b %d, %Y') if t.date_time else 'N/A' }}</td>
+                    <td>
+                        <span class="status-badge status-{{ t.status|lower }}">
+                            {{ t.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: #718096;">
+                    <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                    No transactions found for the selected filters.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Chart Section -->
+<div class="chart-container">
+    <div class="chart-header">
+        <h2 class="chart-title">Transaction Trend</h2>
+        <div class="chart-options">
+            <button class="chart-option active" data-period="week" onclick="updateChart('week')">Week</button>
+            <button class="chart-option" data-period="month" onclick="updateChart('month')">Month</button>
+            <button class="chart-option" data-period="year" onclick="updateChart('year')">Year</button>
+        </div>
+    </div>
+    <div class="chart-wrapper">
+        <canvas id="reportTrendChart"></canvas>
+    </div>
+</div>
+
+<!-- Generate Report Modal -->
+<div class="modal" id="generateReportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Generate New Report</h2>
+            <button class="modal-close" id="closeGenerateModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Report Name *</label>
+                    <input type="text" class="filter-input" id="reportName" placeholder="Enter report name">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Report Type *</label>
+                    <select class="filter-select" id="modalReportType">
+                        <option value="">Select Type</option>
+                        <option value="financial">Financial Summary</option>
+                        <option value="user">User Analytics</option>
+                        <option value="transaction">Transaction Report</option>
+                        <option value="investment">Investment Performance</option>
+                        <option value="compliance">Compliance Report</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Date Range *</label>
+                    <select class="filter-select" id="modalDateRange">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Output Format *</label>
+                    <select class="filter-select" id="modalFormat">
+                        <option value="PDF">PDF</option>
+                        <option value="Excel">Excel</option>
+                        <option value="CSV">CSV</option>
+                        <option value="JSON">JSON</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelGenerate">Cancel</button>
+            <button class="btn btn-primary" id="confirmGenerate">Generate Report</button>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Report Modal -->
+<div class="modal" id="scheduleReportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Schedule Report</h2>
+            <button class="modal-close" id="closeScheduleModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Schedule Name *</label>
+                    <input type="text" class="filter-input" id="scheduleName" placeholder="Enter schedule name">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Report Type *</label>
+                    <select class="filter-select" id="scheduleReportType">
+                        <option value="">Select Type</option>
+                        <option value="financial">Financial Summary</option>
+                        <option value="user">User Analytics</option>
+                        <option value="transaction">Transaction Report</option>
+                        <option value="investment">Investment Performance</option>
+                        <option value="compliance">Compliance Report</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Frequency *</label>
+                    <select class="filter-select" id="scheduleFrequency">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Schedule Time *</label>
+                    <input type="time" class="filter-input" id="scheduleTime" value="09:00">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelSchedule">Cancel</button>
+            <button class="btn btn-primary" id="confirmSchedule">Create Schedule</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let reportChart = null;
+
+    // Generate Report Modal
+    const generateReportModal = document.getElementById('generateReportModal');
+    const generateReportBtn = document.getElementById('generateReport');
+    const closeGenerateModal = document.getElementById('closeGenerateModal');
+    const cancelGenerate = document.getElementById('cancelGenerate');
+    const confirmGenerate = document.getElementById('confirmGenerate');
+    
+    if (generateReportBtn) {
+        generateReportBtn.addEventListener('click', () => {
+            generateReportModal.classList.add('active');
+        });
+    }
+    
+    if (closeGenerateModal) {
+        closeGenerateModal.addEventListener('click', () => {
+            generateReportModal.classList.remove('active');
+        });
+    }
+    
+    if (cancelGenerate) {
+        cancelGenerate.addEventListener('click', () => {
+            generateReportModal.classList.remove('active');
+        });
+    }
+    
+    if (confirmGenerate) {
+        confirmGenerate.addEventListener('click', async () => {
+            const reportName = document.getElementById('reportName').value;
+            const reportType = document.getElementById('modalReportType').value;
+            const dateRange = document.getElementById('modalDateRange').value;
+            const format = document.getElementById('modalFormat').value;
+            
+            if (!reportName || !reportType) {
+                showNotification('Please fill in all required fields!', 'danger');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/reports/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        report_name: reportName,
+                        report_type: reportType,
+                        date_range: dateRange,
+                        format: format
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    generateReportModal.classList.remove('active');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message || 'Error generating report', 'danger');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'danger');
+            }
+        });
+    }
+
+    // Schedule Report Modal
+    const scheduleReportModal = document.getElementById('scheduleReportModal');
+    const scheduleReportBtn = document.getElementById('scheduleReport');
+    const closeScheduleModal = document.getElementById('closeScheduleModal');
+    const cancelSchedule = document.getElementById('cancelSchedule');
+    const confirmSchedule = document.getElementById('confirmSchedule');
+    
+    if (scheduleReportBtn) {
+        scheduleReportBtn.addEventListener('click', () => {
+            scheduleReportModal.classList.add('active');
+        });
+    }
+    
+    if (closeScheduleModal) {
+        closeScheduleModal.addEventListener('click', () => {
+            scheduleReportModal.classList.remove('active');
+        });
+    }
+    
+    if (cancelSchedule) {
+        cancelSchedule.addEventListener('click', () => {
+            scheduleReportModal.classList.remove('active');
+        });
+    }
+    
+    if (confirmSchedule) {
+        confirmSchedule.addEventListener('click', async () => {
+            const scheduleName = document.getElementById('scheduleName').value;
+            const reportType = document.getElementById('scheduleReportType').value;
+            const frequency = document.getElementById('scheduleFrequency').value;
+            const scheduleTime = document.getElementById('scheduleTime').value;
+            
+            if (!scheduleName || !reportType) {
+                showNotification('Please fill in all required fields!', 'danger');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/reports/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        schedule_name: scheduleName,
+                        report_type: reportType,
+                        frequency: frequency,
+                        schedule_time: scheduleTime,
+                        format: 'PDF'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    scheduleReportModal.classList.remove('active');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message || 'Error scheduling report', 'danger');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'danger');
+            }
+        });
+    }
+
+    // Export Report
+    const exportReport = document.getElementById('exportReport');
+    if (exportReport) {
+        exportReport.addEventListener('click', () => {
+            // Export current transaction data as CSV
+            const reportType = document.getElementById('reportType')?.value || 'transaction';
+            const dateFrom = document.querySelector('input[name="date_from"]')?.value || '';
+            const dateTo = document.querySelector('input[name="date_to"]')?.value || '';
+            
+            let url = '/admin/reports/export_all?type=' + reportType;
+            if (dateFrom) url += '&date_from=' + dateFrom;
+            if (dateTo) url += '&date_to=' + dateTo;
+            
+            window.location.href = url;
+        });
+    }
+
+    // Refresh Reports
+    const refreshReports = document.getElementById('refreshReports');
+    if (refreshReports) {
+        refreshReports.addEventListener('click', () => {
+            window.location.reload();
+        });
+    }
+
+    // Generate All Reports
+    const generateAllReportsBtn = document.getElementById('generateAllReports');
+    if (generateAllReportsBtn) {
+        generateAllReportsBtn.addEventListener('click', async () => {
+            if (!confirm('Are you sure you want to generate all report types at once?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/reports/generate_all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        date_range: 'month',
+                        format: 'PDF'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error generating reports', 'danger');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'danger');
+            }
+        });
+    }
+
+    // Update All Data
+    const updateAllDataBtn = document.getElementById('updateAllData');
+    if (updateAllDataBtn) {
+        updateAllDataBtn.addEventListener('click', async () => {
+            if (!confirm('Are you sure you want to update all statistics and NAV values? This will refresh all data.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/reports/update_all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showNotification(data.message || 'Error updating data', 'danger');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'danger');
+            }
+        });
+    }
+
+    // Quick Generate from Template
+    async function quickGenerate(reportType, reportName) {
+        try {
+            const response = await fetch('/admin/reports/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    report_name: reportName,
+                    report_type: reportType,
+                    date_range: 'month',
+                    format: 'PDF'
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showNotification('Report generated successfully!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showNotification(data.message || 'Error generating report', 'danger');
+            }
+        } catch (error) {
+            showNotification('Error: ' + error.message, 'danger');
+        }
+    }
+
+    // Report Actions
+    function downloadReport(id) {
+        window.location.href = '/admin/reports/export/' + id;
+    }
+
+    function viewReport(id) {
+        // View the report - download it for viewing
+        window.location.href = '/admin/reports/export/' + id;
+    }
+
+    async function deleteReport(id) {
+        if (confirm('Are you sure you want to delete this report?')) {
+            try {
+                const response = await fetch('/admin/reports/delete/' + id, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Report deleted successfully!', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message || 'Error deleting report', 'danger');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'danger');
+            }
+        }
+    }
+
+    // Chart
+    async function updateChart(period) {
+        // Update active button
+        document.querySelectorAll('.chart-option').forEach(opt => {
+            opt.classList.remove('active');
+            if (opt.dataset.period === period) {
+                opt.classList.add('active');
+            }
+        });
+
+        try {
+            const response = await fetch('/admin/reports/chart_data?period=' + period);
+            const data = await response.json();
+            
+            if (data.success) {
+                renderChart(data.labels, data.generated, data.scheduled);
+            }
+        } catch (error) {
+            console.error('Error loading chart data:', error);
+            // Load default data
+            renderDefaultChart(period);
+        }
+    }
+
+    function renderChart(labels, generated, scheduled) {
+        const ctx = document.getElementById('reportTrendChart');
+        if (!ctx) return;
+
+        if (reportChart) {
+            reportChart.destroy();
+        }
+
+        reportChart = new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Investments',
+                    data: generated,
+                    borderColor: 'rgb(102, 126, 234)',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Redemptions',
+                    data: scheduled,
+                    borderColor: 'rgb(237, 137, 54)',
+                    backgroundColor: 'rgba(237, 137, 54, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    function renderDefaultChart(period) {
+        let labels, generated, scheduled;
+        
+        if (period === 'week') {
+            labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            generated = [12, 19, 15, 25, 22, 30, 28];
+            scheduled = [8, 12, 10, 14, 18, 16, 20];
+        } else if (period === 'month') {
+            labels = Array.from({length: 30}, (_, i) => (i + 1).toString());
+            generated = Array.from({length: 30}, () => Math.floor(Math.random() * 50) + 10);
+            scheduled = Array.from({length: 30}, () => Math.floor(Math.random() * 30) + 5);
+        } else {
+            labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            generated = [120, 150, 180, 160, 200, 220, 250, 280, 300, 280, 320, 350];
+            scheduled = [80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190];
+        }
+        
+        renderChart(labels, generated, scheduled);
+    }
+
+    // Initialize chart on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        renderDefaultChart('week');
+    });
+
+    // Notification Function
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'times-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 500);
+        }, 3000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,1418 @@
+{% extends "base.html" %}
+
+{% block title %}Invest in {{ fund.fund_name }} - Smart Mutual Fund{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .investment-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .fund-header-card { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-radius: 15px; padding: 30px; margin-bottom: 30px; }
+    .fund-header-card h1 { margin-bottom: 10px; font-size: 28px; }
+    .fund-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px; }
+    .meta-item { display: flex; align-items: center; gap: 8px; }
+    .fund-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .detail-card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+    .detail-card h3 { color: var(--dark-color); margin-bottom: 15px; font-size: 18px; }
+    .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: var(--gray); }
+    .detail-value { font-weight: 600; color: var(--dark-color); }
+    .positive { color: var(--accent-color) !important; }
+    .negative { color: var(--danger-color) !important; }
+    .investment-form-card { background: var(--white); border-radius: 12px; padding: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+    .form-title { font-size: 24px; margin-bottom: 25px; color: var(--dark-color); }
+    
+    /* Investment Type Selector - Enhanced */
+    .investment-type-selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+    .type-option { 
+        border: 2px solid #e5e7eb; 
+        border-radius: 12px; 
+        padding: 30px 25px; 
+        cursor: pointer; 
+        transition: all 0.3s; 
+        text-align: center; 
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .type-option:hover { 
+        border-color: var(--secondary-color); 
+        background: #f0f9ff; 
+        transform: translateY(-3px); 
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12); 
+    }
+    .type-option.selected { 
+        border-color: var(--primary-color); 
+        border-width: 3px; 
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05));
+        animation: pulseBorder 2s infinite;
+    }
+    @keyframes pulseBorder {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.4); }
+        50% { box-shadow: 0 0 0 8px rgba(30, 58, 138, 0); }
+    }
+    .type-icon { font-size: 48px; margin-bottom: 15px; display: block; }
+    .type-name { font-weight: 700; color: var(--dark-color); font-size: 20px; display: block; margin-bottom: 10px; }
+    .type-desc { font-size: 14px; color: var(--gray); line-height: 1.4; }
+    
+    /* Payment Method Selector - Enhanced */
+    .payment-method-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px; }
+    .payment-option { 
+        border: 2px solid #e5e7eb; 
+        border-radius: 12px; 
+        padding: 25px 20px; 
+        cursor: pointer; 
+        transition: all 0.3s; 
+        text-align: center; 
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .payment-option:hover { 
+        border-color: var(--secondary-color); 
+        background: #f0f9ff; 
+        transform: translateY(-3px); 
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12); 
+    }
+    .payment-option.selected { 
+        border-color: var(--primary-color); 
+        border-width: 3px; 
+        background: #f0f9ff; 
+    }
+    .payment-icon { font-size: 42px; margin-bottom: 15px; display: block; }
+    .payment-name { font-weight: 700; color: var(--dark-color); font-size: 16px; }
+    
+    .amount-input-group { position: relative; margin-bottom: 20px; }
+    .amount-prefix { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--gray); }
+    .amount-input { padding-left: 45px !important; font-size: 18px; height: 50px; }
+    
+    /* SIP Section */
+    .sip-section { display: none; animation: slideDown 0.4s ease; }
+    .sip-section.active { display: block; }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .sip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .sip-field label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--dark-color); }
+    .toggle-container { display: flex; align-items: center; gap: 10px; margin: 15px 0; }
+    .toggle-switch { position: relative; width: 50px; height: 26px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+    .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+    .toggle-switch input:checked + .toggle-slider { background-color: var(--primary-color); }
+    .toggle-switch input:checked + .toggle-slider:before { transform: translateX(24px); }
+    
+    /* Lump Sum Section */
+    .lumpsum-section { display: block; animation: slideDown 0.4s ease; }
+    .lumpsum-section.hidden { display: none; }
+    
+    /* Calculated Units */
+    .calculated-units { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 15px; margin-top: 15px; }
+    .units-label { font-size: 13px; color: var(--gray); }
+    .units-value { font-size: 24px; font-weight: 700; color: var(--accent-color); }
+    
+    /* Investment Summary Box */
+    .investment-summary { 
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); 
+        border-radius: 12px; 
+        padding: 25px; 
+        color: white; 
+        margin: 25px 0;
+        box-shadow: 0 10px 30px rgba(30, 58, 138, 0.3);
+    }
+    .summary-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+    .summary-item { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; }
+    .summary-label { font-size: 12px; opacity: 0.8; margin-bottom: 5px; }
+    .summary-value { font-size: 20px; font-weight: 700; }
+    
+    /* Risk Meter */
+    .risk-meter { margin: 20px 0; padding: 20px; background: #f9fafb; border-radius: 12px; }
+    .risk-meter-title { font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    .risk-bar-container { height: 12px; background: #e5e7eb; border-radius: 6px; overflow: hidden; position: relative; }
+    .risk-bar { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+    .risk-bar.low { background: linear-gradient(90deg, #10b981, #34d399); width: 25%; }
+    .risk-bar.moderate { background: linear-gradient(90deg, #f59e0b, #fbbf24); width: 50%; }
+    .risk-bar.high { background: linear-gradient(90deg, #f97316, #fb923c); width: 75%; }
+    .risk-bar.very-high { background: linear-gradient(90deg, #ef4444, #f87171); width: 100%; }
+    .risk-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--gray); }
+    .risk-indicator { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 10px; }
+    .risk-indicator.low { background: #d1fae5; color: #065f46; }
+    .risk-indicator.moderate { background: #fef3c7; color: #92400e; }
+    .risk-indicator.high { background: #fed7aa; color: #9a3412; }
+    .risk-indicator.very-high { background: #fee2e2; color: #991b1b; }
+    
+    /* Projection Chart */
+    .projection-chart { margin: 25px 0; padding: 20px; background: #f9fafb; border-radius: 12px; }
+    .projection-title { font-weight: 600; margin-bottom: 15px; }
+    .chart-container { height: 300px; position: relative; }
+    
+    /* Payment Forms */
+    .payment-form { display: none; animation: slideDown 0.4s ease; }
+    .payment-form.active { display: block; }
+    
+    /* UPI Payment */
+    .upi-section { text-align: center; }
+    .qr-code-container { 
+        background: white; 
+        padding: 20px; 
+        border-radius: 12px; 
+        display: inline-block; 
+        margin: 20px 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .qr-code-container canvas { width: 180px !important; height: 180px !important; }
+    .upi-id-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .upi-id { 
+        background: #f3f4f6; 
+        padding: 12px 20px; 
+        border-radius: 8px; 
+        font-weight: 600; 
+        font-size: 16px;
+        border: 2px dashed #d1d5db;
+    }
+    .copy-btn { 
+        background: var(--primary-color); 
+        color: white; 
+        border: none; 
+        padding: 12px 20px; 
+        border-radius: 8px; 
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .copy-btn:hover { background: #1e40af; }
+    .copy-btn.copied { background: var(--accent-color); }
+    .payment-timer { 
+        background: #fef3c7; 
+        padding: 15px; 
+        border-radius: 8px; 
+        margin: 20px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 600;
+    }
+    .timer-value { font-size: 24px; color: var(--warning-color); }
+    .upi-link { 
+        background: #dbeafe; 
+        padding: 15px; 
+        border-radius: 8px; 
+        margin: 15px 0;
+        word-break: break-all;
+        font-size: 13px;
+    }
+    
+    /* Card Payment */
+    .card-form .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .card-form .form-row.full { grid-template-columns: 1fr; }
+    .card-input-group { position: relative; }
+    .card-input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+    .card-input-group input { padding-left: 45px !important; }
+    .card-type-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 24px; }
+    .cvv-input-group { position: relative; }
+    .cvv-input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+    .cvv-input-group input { padding-left: 45px !important; padding-right: 50px !important; }
+    .cvv-toggle { 
+        position: absolute; 
+        right: 15px; 
+        top: 50%; 
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: var(--gray);
+    }
+    
+    /* Netbanking */
+    .bank-select { width: 100%; padding: 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 16px; }
+    .bank-logos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .bank-logo { 
+        width: 60px; 
+        height: 40px; 
+        border: 1px solid #e5e7eb; 
+        border-radius: 6px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .bank-logo:hover, .bank-logo.selected { border-color: var(--primary-color); background: #eff6ff; }
+    .bank-logo img { max-width: 50px; max-height: 30px; }
+    .banking-spinner { display: none; text-align: center; padding: 40px; }
+    .banking-spinner.active { display: block; }
+    .spinner {
+        width: 50px; height: 50px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary-color);
+        border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    /* OTP Modal */
+    .modal-overlay {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+        background: white; border-radius: 16px; padding: 40px; max-width: 450px; width: 90%;
+        text-align: center; animation: modalSlide 0.3s ease;
+    }
+    @keyframes modalSlide { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .modal-icon { 
+        width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; 
+        justify-content: center; margin: 0 auto 25px; font-size: 40px;
+    }
+    .modal-icon.otp { background: #dbeafe; color: var(--secondary-color); }
+    .modal-icon.success { background: #d1fae5; color: var(--accent-color); }
+    .modal-icon.error { background: #fee2e2; color: var(--danger-color); }
+    .otp-inputs { display: flex; justify-content: center; gap: 10px; margin: 25px 0; }
+    .otp-input {
+        width: 50px; height: 60px; border: 2px solid #e5e7eb; border-radius: 8px;
+        font-size: 24px; text-align: center; font-weight: 700; transition: all 0.3s;
+    }
+    .otp-input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+    .otp-input.error { border-color: var(--danger-color); }
+    .otp-input.success { border-color: var(--accent-color); }
+    
+    /* Warning & Info Boxes */
+    .warning-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .warning-box i { color: var(--warning-color); margin-right: 8px; }
+    .info-box { background: #dbeafe; border: 1px solid #93c5fd; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .info-box i { color: var(--secondary-color); margin-right: 8px; }
+    
+    /* Action Buttons */
+    .action-buttons { display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; }
+    .btn-invest { padding: 14px 40px; font-size: 16px; }
+    .btn-invest:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-loading { position: relative; }
+    .btn-loading:after {
+        content: ""; position: absolute; width: 20px; height: 20px; top: 50%; left: 50%;
+        margin: -10px 0 0 -10px; border: 2px solid transparent; border-top-color: white;
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    
+    /* Toast Notifications */
+    .toast-container { position: fixed; top: 100px; right: 20px; z-index: 10000; }
+    .toast {
+        background: white; border-radius: 10px; padding: 15px 20px; margin-bottom: 10px;
+        display: flex; align-items: center; gap: 12px; min-width: 300px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15); animation: toastSlide 0.3s ease;
+    }
+    @keyframes toastSlide { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast.success { border-left: 4px solid var(--accent-color); }
+    .toast.error { border-left: 4px solid var(--danger-color); }
+    .toast.warning { border-left: 4px solid var(--warning-color); }
+    .toast.info { border-left: 4px solid var(--secondary-color); }
+    .toast-icon { font-size: 20px; }
+    .toast.success .toast-icon { color: var(--accent-color); }
+    .toast.error .toast-icon { color: var(--danger-color); }
+    .toast.warning .toast-icon { color: var(--warning-color); }
+    .toast.info .toast-icon { color: var(--secondary-color); }
+    .toast-close { margin-left: auto; cursor: pointer; color: var(--gray); }
+    
+    /* Success Screen Elements */
+    .success-animation { animation: successPop 0.5s ease; }
+    @keyframes successPop { 0% { transform: scale(0); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    .receipt-card { background: #f9fafb; border-radius: 12px; padding: 25px; margin: 20px 0; text-align: left; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #e5e7eb; }
+    .receipt-row:last-child { border-bottom: none; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .fund-header-card { padding: 20px; }
+        .fund-header-card h1 { font-size: 22px; }
+        .investment-form-card { padding: 20px; }
+        .investment-type-selector { grid-template-columns: 1fr; }
+        .payment-method-selector { grid-template-columns: 1fr; }
+        .action-buttons { flex-direction: column; }
+        .action-buttons .btn { width: 100%; }
+        .sip-grid { grid-template-columns: 1fr; }
+        .card-form .form-row { grid-template-columns: 1fr; }
+        .summary-grid { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="investment-container">
+    <div class="fund-header-card">
+        <h1>{{ fund.fund_name }}</h1>
+        <div class="fund-meta">
+            <span class="badge badge-info">{{ fund.category }}</span>
+            <span class="badge badge-warning">{{ fund.risk_level }} Risk</span>
+            <div class="meta-item"><i class="fas fa-user"></i><span>{{ fund.fund_manager }}</span></div>
+        </div>
+    </div>
+
+    <div class="fund-details-grid">
+        <div class="detail-card">
+            <h3><i class="fas fa-chart-line"></i> Performance</h3>
+            <div class="detail-row"><span class="detail-label">Current NAV</span><span class="detail-value">Rs.{{ "%.2f"|format(fund.nav) }}</span></div>
+            <div class="detail-row"><span class="detail-label">1 Year Return</span><span class="detail-value {% if fund.return_1yr > 0 %}positive{% endif %}">{% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%</span></div>
+            <div class="detail-row"><span class="detail-label">3 Year Return</span><span class="detail-value {% if fund.return_3yr > 0 %}positive{% endif %}">{% if fund.return_3yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_3yr) }}%</span></div>
+        </div>
+        <div class="detail-card">
+            <h3><i class="fas fa-info-circle"></i> Fund Details</h3>
+            <div class="detail-row"><span class="detail-label">Min. Investment</span><span class="detail-value">Rs.{{ fund.min_investment|int }}</span></div>
+            <div class="detail-row"><span class="detail-label">Expense Ratio</span><span class="detail-value">{{ "%.2f"|format(fund.expense_ratio) }}%</span></div>
+            <div class="detail-row"><span class="detail-label">Fund Type</span><span class="detail-value">{{ fund.category }}</span></div>
+        </div>
+        <div class="detail-card">
+            <h3><i class="fas fa-shield-alt"></i> Risk Info</h3>
+            <div class="detail-row"><span class="detail-label">Risk Level</span><span class="detail-value">{{ fund.risk_level }}</span></div>
+            <div style="margin-top: 10px;"><small class="text-muted">{{ fund.description }}</small></div>
+        </div>
+    </div>
+
+    <div class="investment-form-card">
+        <h2 class="form-title">Make Investment</h2>
+        <form method="POST" action="{{ url_for('invest', fund_id=fund.fund_id) }}" id="investmentForm">
+            
+            <!-- Investment Type -->
+            <div class="form-group">
+                <label class="form-label"><strong>Select Investment Type</strong></label>
+                <div class="investment-type-selector">
+                    <div class="type-option selected" onclick="selectInvType('lumpsum')" data-type="lumpsum">
+                        <span class="type-icon">&#128176;</span>
+                        <span class="type-name">Lump Sum</span>
+                        <span class="type-desc">One-time investment<br>Invest a bulk amount at once</span>
+                    </div>
+                    <div class="type-option" onclick="selectInvType('sip')" data-type="sip">
+                        <span class="type-icon">&#128197;</span>
+                        <span class="type-name">SIP</span>
+                        <span class="type-desc">Systematic Investment Plan<br>Invest monthly from Rs.500</span>
+                    </div>
+                </div>
+                <input type="hidden" name="investment_type" id="investmentType" value="lumpsum">
+            </div>
+
+            <!-- Amount Input -->
+            <div class="form-group">
+                <label class="form-label"><strong>Investment Amount (Rs.)</strong></label>
+                <div class="amount-input-group">
+                    <span class="amount-prefix">Rs.</span>
+                    <input type="number" class="form-control amount-input" name="amount" id="investAmount" placeholder="Enter amount" min="{{ fund.min_investment }}" required oninput="calculateInvestment()">
+                </div>
+                <small class="text-muted">Minimum investment: Rs.{{ fund.min_investment|int }}</small>
+            </div>
+
+            <!-- SIP Dynamic Section -->
+            <div class="sip-section" id="sipSection">
+                <div class="sip-grid">
+                    <div class="sip-field">
+                        <label>SIP Date</label>
+                        <select class="form-control" name="sip_date" id="sipDate" onchange="calculateSIP()">
+                            <option value="1">1st of every month</option>
+                            <option value="5">5th of every month</option>
+                            <option value="10" selected>10th of every month</option>
+                            <option value="15">15th of every month</option>
+                        </select>
+                    </div>
+                    <div class="sip-field">
+                        <label>Investment Duration</label>
+                        <select class="form-control" name="duration" id="sipDuration" onchange="calculateSIP()">
+                            <option value="12">12 Months (1 Year)</option>
+                            <option value="24" selected>24 Months (2 Years)</option>
+                            <option value="36">36 Months (3 Years)</option>
+                            <option value="60">60 Months (5 Years)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="toggle-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="auto_debit" id="autoDebit" checked onchange="calculateSIP()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Enable Auto Debit (Mandate)</span>
+                </div>
+            </div>
+
+            <!-- Calculated Units Display -->
+            <div class="calculated-units" id="unitsDisplay" style="display:none;">
+                <div class="units-label">Units to be allocated</div>
+                <div class="units-value" id="calcUnits">0.000</div>
+            </div>
+
+            <!-- Risk Meter -->
+            <div class="risk-meter" id="riskMeter">
+                <div class="risk-meter-title">
+                    <i class="fas fa-shield-alt"></i> Risk Indicator
+                </div>
+                <div class="risk-bar-container">
+                    <div class="risk-bar" id="riskBar"></div>
+                </div>
+                <div class="risk-labels">
+                    <span>Low</span>
+                    <span>Moderate</span>
+                    <span>High</span>
+                    <span>Very High</span>
+                </div>
+                <div id="riskBadge"></div>
+            </div>
+
+            <!-- Investment Summary Box -->
+            <div class="investment-summary" id="investmentSummary" style="display:none;">
+                <div class="summary-title"><i class="fas fa-chart-pie"></i> Investment Summary</div>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Investment Type</div>
+                        <div class="summary-value" id="summaryType">Lump Sum</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Amount</div>
+                        <div class="summary-value" id="summaryAmount">Rs.0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Units</div>
+                        <div class="summary-value" id="summaryUnits">0.000</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Expected Value</div>
+                        <div class="summary-value" id="summaryReturns">Rs.0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Projected Profit</div>
+                        <div class="summary-value" id="summaryProfit">Rs.0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Payment Method</div>
+                        <div class="summary-value" id="summaryPayment">Net Banking</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Return Projection Chart -->
+            <div class="projection-chart" id="projectionChart" style="display:none;">
+                <div class="projection-title"><i class="fas fa-chart-line"></i> Return Projection</div>
+                <div class="chart-container">
+                    <canvas id="returnChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label class="form-label"><strong>Select Payment Method</strong></label>
+                <div class="payment-method-selector">
+                    <div class="payment-option selected" onclick="selectPayMethod('netbanking')" data-method="netbanking">
+                        <span class="payment-icon">&#127970;</span>
+                        <span class="payment-name">Net Banking</span>
+                    </div>
+                    <div class="payment-option" onclick="selectPayMethod('upi')" data-method="upi">
+                        <span class="payment-icon">&#128241;</span>
+                        <span class="payment-name">UPI</span>
+                    </div>
+                    <div class="payment-option" onclick="selectPayMethod('card')" data-method="card">
+                        <span class="payment-icon">&#128179;</span>
+                        <span class="payment-name">Debit Card</span>
+                    </div>
+                </div>
+                <input type="hidden" name="payment_method" id="paymentMethod" value="netbanking">
+            </div>
+
+            <!-- UPI Payment Form -->
+            <div class="payment-form" id="upiForm">
+                <div class="upi-section">
+                    <div class="qr-code-container">
+                        <canvas id="qrCode"></canvas>
+                    </div>
+                    <p><strong>Scan QR Code to Pay</strong></p>
+                    <p class="text-muted">Or pay using any UPI app</p>
+                    
+                    <div class="upi-id-container">
+                        <div class="upi-id">smartfund@upi</div>
+                        <button type="button" class="copy-btn" onclick="copyUPI()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    
+                    <div class="payment-timer">
+                        <i class="fas fa-clock"></i>
+                        Payment window: <span class="timer-value" id="paymentTimer">05:00</span>
+                    </div>
+                    
+                    <div class="upi-link">
+                        <strong>UPI Link:</strong> <span id="upiLink">upi://pay?pa=smartfund@upi&pn=SmartFund&am=0</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Enter UPI Transaction ID (after payment)</label>
+                        <input type="text" class="form-control" name="upi_transaction_id" id="upiTransactionId" placeholder="e.g., UPI123456789">
+                    </div>
+                    
+                    <button type="button" class="btn btn-success" onclick="confirmUPIPayment()" style="width: 100%;">
+                        <i class="fas fa-check"></i> I Have Paid
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Payment Form -->
+            <div class="payment-form" id="cardForm">
+                <div class="card-form">
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <div class="card-input-group">
+                            <i class="fas fa-credit-card"></i>
+                            <input type="text" class="form-control" name="card_number" id="cardNumber" 
+                                   placeholder="XXXX XXXX XXXX XXXX" maxlength="19" oninput="formatCardNumber(this); detectCardType(this.value)">
+                            <span class="card-type-icon" id="cardTypeIcon"></span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" class="form-control" name="card_expiry" id="cardExpiry" 
+                                   placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <div class="cvv-input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="form-control" name="card_cvv" id="cardCvv" 
+                                       placeholder="***" maxlength="4" oninput="toggleCVV()">
+                                <i class="fas fa-eye cvv-toggle" onclick="toggleCVVVisibility()"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Card Holder Name</label>
+                        <input type="text" class="form-control" name="card_holder" id="cardHolder" 
+                               placeholder="Name on card">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Netbanking Form -->
+            <div class="payment-form" id="netbankingForm" style="display: block;">
+                <div class="banking-content" id="bankingContent">
+                    <div class="form-group">
+                        <label>Select Your Bank</label>
+                        <select class="bank-select" name="bank_name" id="bankSelect" onchange="selectBank()">
+                            <option value="">-- Select Bank --</option>
+                            <optgroup label="Popular Banks">
+                                <option value="sbi">State Bank of India</option>
+                                <option value="hdfc">HDFC Bank</option>
+                                <option value="icici">ICICI Bank</option>
+                                <option value="axis">Axis Bank</option>
+                                <option value="kotak">Kotak Bank</option>
+                            </optgroup>
+                            <optgroup label="Other Banks">
+                                <option value="pnb">Punjab National Bank</option>
+                                <option value="bob">Bank of Baroda</option>
+                                <option value="canara">Canara Bank</option>
+                                <option value="union">Union Bank</option>
+                                <option value="idbi">IDBI Bank</option>
+                                <option value="yes">Yes Bank</option>
+                                <option value="indusind">IndusInd Bank</option>
+                                <option value="federal">Federal Bank</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="bank-logos" id="bankLogos"></div>
+                    <button type="button" class="btn btn-primary" onclick="proceedToBank()" id="bankProceedBtn" disabled style="width: 100%; margin-top: 20px;">
+                        <i class="fas fa-university"></i> Continue to Bank
+                    </button>
+                </div>
+                <div class="banking-spinner" id="bankingSpinner">
+                    <div class="spinner"></div>
+                    <h3>Redirecting to Bank...</h3>
+                    <p class="text-muted">Please wait while we connect you to your bank</p>
+                    <p id="bankNameDisplay"></p>
+                </div>
+            </div>
+
+            <!-- Warning Box -->
+            <div class="warning-box" id="warningBox">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Exit Load:</strong> 1% exit load applicable if units are redeemed within 1 year of investment.
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>Tax Benefits:</strong> Long-term capital gains (after 1 year) taxed at 10% above Rs.1 lakh.
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('fund_details', fund_id=fund.fund_id) }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+                <button type="button" class="btn btn-primary btn-invest" id="investBtn" disabled onclick="showOTPScreen()">
+                    <i class="fas fa-check-circle"></i> Invest Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- OTP Verification Modal -->
+<div class="modal-overlay" id="otpModal">
+    <div class="modal-content">
+        <div class="modal-icon otp" id="otpModalIcon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h2 id="otpModalTitle">Verify Investment</h2>
+        <p class="text-muted" id="otpModalDesc">Enter the 6-digit OTP sent to your registered mobile number</p>
+        
+        <div class="otp-inputs" id="otpInputsContainer">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 0)" id="otp1">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 1)" id="otp2">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 2)" id="otp3">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 3)" id="otp4">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 4)" id="otp5">
+            <input type="text" class="otp-input" maxlength="1" oninput="handleOTPInput(this, 5)" id="otp6">
+        </div>
+        
+        <p class="text-muted" id="otpTimerText">OTP valid for 2:00</p>
+        
+        <div style="margin-top: 25px;">
+            <button type="button" class="btn btn-primary" onclick="verifyOTP()" id="verifyOTPBtn" style="width: 100%;">
+                Verify & Invest
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeOTPModal()" style="width: 100%; margin-top: 10px;">
+                Cancel
+            </button>
+        </div>
+        
+        <p class="text-muted" style="margin-top: 15px; font-size: 13px;">
+            <a href="#" onclick="resendOTP(); return false;" id="resendOTPLink">Resend OTP</a>
+        </p>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+    <div class="modal-content">
+        <div class="modal-icon success success-animation" id="successModalIcon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2>Investment Successful!</h2>
+        <p class="text-muted">Your investment has been processed successfully</p>
+        
+        <div class="receipt-card" id="receiptCard">
+            <div class="receipt-row">
+                <span>Transaction ID</span>
+                <strong id="receiptTxnId">TXN123456789</strong>
+            </div>
+            <div class="receipt-row">
+                <span>Fund Name</span>
+                <strong id="receiptFundName">{{ fund.fund_name }}</strong>
+            </div>
+            <div class="receipt-row">
+                <span>Investment Type</span>
+                <strong id="receiptInvType">Lump Sum</strong>
+            </div>
+            <div class="receipt-row">
+                <span>Amount Invested</span>
+                <strong id="receiptAmount">Rs.0</strong>
+            </div>
+            <div class="receipt-row">
+                <span>Units Allocated</span>
+                <strong id="receiptUnits">0.000</strong>
+            </div>
+            <div class="receipt-row">
+                <span>NAV</span>
+                <strong id="receiptNAV">Rs.0</strong>
+            </div>
+            <div class="receipt-row">
+                <span>Date</span>
+                <strong id="receiptDate"></strong>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn btn-outline" onclick="downloadReceipt()" style="flex: 1;">
+                <i class="fas fa-download"></i> Download Receipt
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="flex: 1; text-align: center;">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    // Global variables
+    var fundNav = {{ fund.nav }};
+    var minInv = {{ fund.min_investment }};
+    var fundReturn1yr = {{ fund.return_1yr }};
+    var fundReturn3yr = {{ fund.return_3yr }};
+    var fundRiskLevel = "{{ fund.risk_level }}";
+    var currentInvestmentType = 'lumpsum';
+    var currentPaymentMethod = 'netbanking';
+    var chart = null;
+    var timerInterval = null;
+    var otpTimerInterval = null;
+    var generatedOTP = '';
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initRiskMeter();
+        initBankLogos();
+    });
+
+    // Investment Type Selection
+    function selectInvType(type) {
+        document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('selected'));
+        document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+        document.getElementById('investmentType').value = type;
+        currentInvestmentType = type;
+        
+        // Show/hide SIP section
+        const sipSection = document.getElementById('sipSection');
+        if (type === 'sip') {
+            sipSection.classList.add('active');
+        } else {
+            sipSection.classList.remove('active');
+        }
+        
+        calculateInvestment();
+    }
+
+    // Payment Method Selection
+    function selectPayMethod(method) {
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+        document.getElementById('paymentMethod').value = method;
+        currentPaymentMethod = method;
+        
+        // Show/hide payment forms
+        document.querySelectorAll('.payment-form').forEach(form => form.classList.remove('active'));
+        
+        if (method === 'upi') {
+            document.getElementById('upiForm').classList.add('active');
+            startPaymentTimer();
+            updateQRCode();
+        } else if (method === 'card') {
+            document.getElementById('cardForm').classList.add('active');
+        } else if (method === 'netbanking') {
+            document.getElementById('netbankingForm').classList.add('active');
+            document.getElementById('bankingContent').style.display = 'block';
+            document.getElementById('bankingSpinner').classList.remove('active');
+        }
+        
+        updateSummary();
+    }
+
+    // Risk Meter Initialization
+    function initRiskMeter() {
+        const riskBar = document.getElementById('riskBar');
+        const riskBadge = document.getElementById('riskBadge');
+        
+        let riskClass = '';
+        let badgeHTML = '';
+        
+        switch(fundRiskLevel.toLowerCase()) {
+            case 'low':
+                riskBar.className = 'risk-bar low';
+                badgeHTML = '<span class="risk-indicator low">Low Risk</span>';
+                break;
+            case 'moderate':
+                riskBar.className = 'risk-bar moderate';
+                badgeHTML = '<span class="risk-indicator moderate">Moderate Risk</span>';
+                break;
+            case 'high':
+                riskBar.className = 'risk-bar high';
+                badgeHTML = '<span class="risk-indicator high">High Risk</span>';
+                break;
+            case 'very high':
+                riskBar.className = 'risk-bar very-high';
+                badgeHTML = '<span class="risk-indicator very-high">Very High Risk</span>';
+                break;
+            default:
+                riskBar.className = 'risk-bar moderate';
+                badgeHTML = '<span class="risk-indicator moderate">Moderate Risk</span>';
+        }
+        
+        riskBadge.innerHTML = badgeHTML;
+    }
+
+    // Main Calculation Function
+    function calculateInvestment() {
+        const amount = parseFloat(document.getElementById('investAmount').value) || 0;
+        const btn = document.getElementById('investBtn');
+        const unitsDisplay = document.getElementById('unitsDisplay');
+        const summaryBox = document.getElementById('investmentSummary');
+        const projectionChart = document.getElementById('projectionChart');
+        
+        if (amount >= minInv) {
+            const units = amount / fundNav;
+            
+            document.getElementById('calcUnits').textContent = units.toFixed(3);
+            unitsDisplay.style.display = 'block';
+            
+            // Calculate expected returns
+            let expectedValue = 0;
+            let projectedProfit = 0;
+            
+            if (currentInvestmentType === 'sip') {
+                const sipReturns = calculateSIPReturns(amount);
+                expectedValue = sipReturns.futureValue;
+                projectedProfit = expectedValue - sipReturns.totalInvested;
+                
+                document.getElementById('summaryType').textContent = 'SIP (Monthly)';
+                document.getElementById('summaryUnits').textContent = '~' + (expectedValue / fundNav).toFixed(3);
+            } else {
+                // Lump Sum - 1 year projection
+                const annualReturn = fundReturn1yr / 100;
+                expectedValue = amount * Math.pow(1 + annualReturn, 1);
+                projectedProfit = expectedValue - amount;
+                
+                document.getElementById('summaryType').textContent = 'Lump Sum';
+                document.getElementById('summaryUnits').textContent = units.toFixed(3);
+            }
+            
+            document.getElementById('summaryAmount').textContent = 'Rs.' + amount.toLocaleString();
+            document.getElementById('summaryReturns').textContent = 'Rs.' + Math.round(expectedValue).toLocaleString();
+            document.getElementById('summaryProfit').textContent = 'Rs.' + Math.round(projectedProfit).toLocaleString();
+            document.getElementById('summaryProfit').className = 'summary-value ' + (projectedProfit >= 0 ? 'positive' : 'negative');
+            
+            summaryBox.style.display = 'block';
+            btn.disabled = false;
+            
+            // Show projection chart
+            projectionChart.style.display = 'block';
+            updateChart(amount);
+            
+            // Update QR code if UPI selected
+            if (currentPaymentMethod === 'upi') {
+                updateQRCode();
+            }
+        } else {
+            unitsDisplay.style.display = 'none';
+            summaryBox.style.display = 'none';
+            projectionChart.style.display = 'none';
+            btn.disabled = true;
+        }
+        
+        updateSummary();
+    }
+
+    // SIP Calculation with FV Formula
+    function calculateSIP() {
+        const amount = parseFloat(document.getElementById('investAmount').value) || 0;
+        const duration = parseInt(document.getElementById('sipDuration').value);
+        
+        if (amount > 0) {
+            const sipData = calculateSIPReturns(amount, duration);
+            
+            document.getElementById('summaryAmount').textContent = 'Rs.' + amount.toLocaleString();
+            document.getElementById('summaryReturns').textContent = 'Rs.' + Math.round(sipData.futureValue).toLocaleString();
+            document.getElementById('summaryProfit').textContent = 'Rs.' + Math.round(sipData.futureValue - sipData.totalInvested).toLocaleString();
+            
+            if (chart) {
+                updateChart(amount);
+            }
+        }
+        
+        calculateInvestment();
+    }
+
+    // SIP Future Value Calculation
+    // FV = P * [((1+r)^n - 1) / r] * (1+r)
+    function calculateSIPReturns(monthlyAmount, duration) {
+        if (!duration) duration = parseInt(document.getElementById('sipDuration').value) || 24;
+        
+        const annualReturn = fundReturn1yr / 100;
+        const monthlyReturn = annualReturn / 12;
+        const months = duration;
+        
+        // FV formula: P * [((1+r)^n - 1) / r] * (1+r)
+        const futureValue = monthlyAmount * (
+            (Math.pow(1 + monthlyReturn, months) - 1) / monthlyReturn
+        ) * (1 + monthlyReturn);
+        
+        const totalInvested = monthlyAmount * months;
+        
+        return {
+            futureValue: futureValue,
+            totalInvested: totalInvested,
+            projectedProfit: futureValue - totalInvested
+        };
+    }
+
+    // Update Chart with Projection
+    function updateChart(monthlyAmount) {
+        const ctx = document.getElementById('returnChart').getContext('2d');
+        
+        // Calculate projections for different scenarios
+        const years = [1, 2, 3, 4, 5];
+        let labels, conservativeData, expectedData, aggressiveData;
+        
+        if (currentInvestmentType === 'sip') {
+            const duration = parseInt(document.getElementById('sipDuration').value);
+            labels = [];
+            conservativeData = [];
+            expectedData = [];
+            aggressiveData = [];
+            
+            for (let y = 1; y <= Math.min(5, duration/12); y++) {
+                labels.push('Year ' + y);
+                const months = y * 12;
+                
+                // Conservative (8% return)
+                const cons = monthlyAmount * ((Math.pow(1 + 0.08/12, months) - 1) / (0.08/12)) * (1 + 0.08/12);
+                conservativeData.push(cons);
+                
+                // Expected (fund return)
+                const exp = monthlyAmount * ((Math.pow(1 + fundReturn1yr/100/12, months) - 1) / (fundReturn1yr/100/12)) * (1 + fundReturn1yr/100/12);
+                expectedData.push(exp);
+                
+                // Aggressive (15% return)
+                const agg = monthlyAmount * ((Math.pow(1 + 0.15/12, months) - 1) / (0.15/12)) * (1 + 0.15/12);
+                aggressiveData.push(agg);
+            }
+        } else {
+            labels = years;
+            
+            // Lump Sum projections
+            conservativeData = years.map(y => monthlyAmount * Math.pow(1.08, y));
+            expectedData = years.map(y => monthlyAmount * Math.pow(1 + fundReturn1yr/100, y));
+            aggressiveData = years.map(y => monthlyAmount * Math.pow(1.15, y));
+        }
+        
+        if (chart) {
+            chart.destroy();
+        }
+        
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Conservative (8%)',
+                        data: conservativeData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Expected (' + fundReturn1yr + '%)',
+                        data: expectedData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Aggressive (15%)',
+                        data: aggressiveData,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': Rs.' + Math.round(context.raw).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        ticks: {
+                            callback: function(value) {
+                                return 'Rs.' + (value / 1000).toFixed(0) + 'K';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Update Summary Box
+    function updateSummary() {
+        const paymentNames = {
+            'netbanking': 'Net Banking',
+            'upi': 'UPI',
+            'card': 'Debit Card'
+        };
+        document.getElementById('summaryPayment').textContent = paymentNames[currentPaymentMethod] || 'Net Banking';
+    }
+
+    // ==================== UPI Payment Functions ====================
+    
+    function updateQRCode() {
+        const amount = parseFloat(document.getElementById('investAmount').value) || 0;
+        const upiLink = `upi://pay?pa=smartfund@upi&pn=SmartFund&am=${amount}&cu=INR`;
+        
+        document.getElementById('upiLink').textContent = upiLink;
+        
+        const canvas = document.getElementById('qrCode');
+        QRCode.toCanvas(canvas, upiLink, { width: 180 }, function(error) {
+            if (error) console.error(error);
+        });
+    }
+
+    function copyUPI() {
+        const upiId = 'smartfund@upi';
+        navigator.clipboard.writeText(upiId).then(function() {
+            showToast('UPI ID copied to clipboard!', 'success');
+            const btn = document.querySelector('.copy-btn');
+            btn.classList.add('copied');
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+            }, 2000);
+        });
+    }
+
+    function startPaymentTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        
+        let timeLeft = 300; // 5 minutes
+        const timerDisplay = document.getElementById('paymentTimer');
+        
+        timerInterval = setInterval(function() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = 
+                (minutes < 10 ? '0' : '') + minutes + ':' + 
+                (seconds < 10 ? '0' : '') + seconds;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showToast('Payment window expired. Please try again.', 'warning');
+            }
+            timeLeft--;
+        }, 1000);
+    }
+
+    function confirmUPIPayment() {
+        const txnId = document.getElementById('upiTransactionId').value;
+        if (!txnId || txnId.length < 5) {
+            showToast('Please enter a valid transaction ID', 'error');
+            return;
+        }
+        showOTPScreen();
+    }
+
+    // ==================== Card Payment Functions ====================
+
+    function formatCardNumber(input) {
+        let value = input.value.replace(/\D/g, '');
+        value = value.replace(/(.{4})/g, '$1 ').trim();
+        input.value = value;
+    }
+
+    function detectCardType(number) {
+        const icon = document.getElementById('cardTypeIcon');
+        number = number.replace(/\s/g, '');
+        
+        if (/^4/.test(number)) {
+            icon.innerHTML = '<i class="fab fa-cc-visa" style="color: #1a1f71;"></i>';
+        } else if (/^5[1-5]/.test(number)) {
+            icon.innerHTML = '<i class="fab fa-cc-mastercard" style="color: #eb001b;"></i>';
+        } else if (/^3[47]/.test(number)) {
+            icon.innerHTML = '<i class="fab fa-cc-amex" style="color: #006fcf;"></i>';
+        } else if (/^6(?:011|5)/.test(number)) {
+            icon.innerHTML = '<i class="fab fa-cc-discover" style="color: #ff6000;"></i>';
+        } else {
+            icon.innerHTML = '';
+        }
+    }
+
+    function formatExpiry(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2);
+        }
+        input.value = value;
+    }
+
+    function toggleCVV() {
+        // Additional CVV handling if needed
+    }
+
+    function toggleCVVVisibility() {
+        const cvvInput = document.getElementById('cardCvv');
+        const eyeIcon = document.querySelector('.cvv-toggle');
+        
+        if (cvvInput.type === 'password') {
+            cvvInput.type = 'text';
+            eyeIcon.classList.remove('fa-eye');
+            eyeIcon.classList.add('fa-eye-slash');
+        } else {
+            cvvInput.type = 'password';
+            eyeIcon.classList.remove('fa-eye-slash');
+            eyeIcon.classList.add('fa-eye');
+        }
+    }
+
+    // ==================== Netbanking Functions ====================
+
+    function initBankLogos() {
+        const logosContainer = document.getElementById('bankLogos');
+        const banks = [
+            { code: 'sbi', name: 'SBI', color: '#061a6e' },
+            { code: 'hdfc', name: 'HDFC', color: '#ff6f61' },
+            { code: 'icici', name: 'ICICI', color: '#b31c24' },
+            { code: 'axis', name: 'Axis', color: '#ed2478' },
+            { code: 'kotak', name: 'Kotak', color: '#e53e3e' }
+        ];
+        
+        logosContainer.innerHTML = banks.map(bank => 
+            `<div class="bank-logo" data-bank="${bank.code}" style="color: ${bank.color};" onclick="selectBankLogo('${bank.code}')">${bank.name}</div>`
+        ).join('');
+    }
+
+    function selectBankLogo(bankCode) {
+        document.querySelectorAll('.bank-logo').forEach(logo => logo.classList.remove('selected'));
+        document.querySelector(`.bank-logo[data-bank="${bankCode}"]`).classList.add('selected');
+        document.getElementById('bankSelect').value = bankCode;
+        document.getElementById('bankProceedBtn').disabled = false;
+    }
+
+    function selectBank() {
+        const bankCode = document.getElementById('bankSelect').value;
+        if (bankCode) {
+            selectBankLogo(bankCode);
+        }
+    }
+
+    function proceedToBank() {
+        const bankCode = document.getElementById('bankSelect').value;
+        if (!bankCode) {
+            showToast('Please select a bank', 'error');
+            return;
+        }
+        
+        document.getElementById('bankingContent').style.display = 'none';
+        document.getElementById('bankingSpinner').classList.add('active');
+        
+        const bankNames = {
+            'sbi': 'State Bank of India',
+            'hdfc': 'HDFC Bank',
+            'icici': 'ICICI Bank',
+            'axis': 'Axis Bank',
+            'kotak': 'Kotak Mahindra Bank'
+        };
+        
+        document.getElementById('bankNameDisplay').textContent = 'Connecting to ' + (bankNames[bankCode] || bankCode);
+        
+        // Simulate bank redirect
+        setTimeout(function() {
+            document.getElementById('bankingSpinner').classList.remove('active');
+            showToast('Bank simulation complete!', 'success');
+            showOTPScreen();
+        }, 3000);
+    }
+
+    // ==================== OTP Functions ====================
+
+    function showOTPScreen() {
+        const amount = parseFloat(document.getElementById('investAmount').value) || 0;
+        if (amount < minInv) {
+            showToast('Minimum investment is Rs.' + minInv, 'error');
+            return;
+        }
+        
+        // Generate OTP
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        console.log('Generated OTP: ' + generatedOTP);
+        
+        // Show modal
+        document.getElementById('otpModal').classList.add('active');
+        
+        // Clear OTP inputs
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById('otp' + i).value = '';
+            document.getElementById('otp' + i).classList.remove('error', 'success');
+        }
+        document.getElementById('otp1').focus();
+        
+        // Start OTP timer
+        startOTPTimer();
+    }
+
+    function handleOTPInput(input, index) {
+        const value = input.value;
+        
+        if (value.length === 1 && index < 5) {
+            document.getElementById('otp' + (index + 2)).focus();
+        }
+        
+        // Auto-verify when all filled
+        let otp = '';
+        for (let i = 1; i <= 6; i++) {
+            otp += document.getElementById('otp' + i).value;
+        }
+        
+        if (otp.length === 6) {
+            // Mark inputs
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById('otp' + i).classList.add('success');
+            }
+        }
+    }
+
+    function verifyOTP() {
+        let otp = '';
+        for (let i = 1; i <= 6; i++) {
+            otp += document.getElementById('otp' + i).value;
+        }
+        
+        if (otp.length !== 6) {
+            showToast('Please enter complete OTP', 'error');
+            return;
+        }
+        
+        // For demo, accept any 6-digit or the generated OTP
+        if (otp === generatedOTP || otp === '123456') {
+            // Success
+            closeOTPModal();
+            submitInvestment();
+        } else {
+            // Error animation
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById('otp' + i).classList.add('error');
+            }
+            showToast('Invalid OTP. Please try again.', 'error');
+            setTimeout(() => {
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById('otp' + i).classList.remove('error');
+                }
+            }, 1000);
+        }
+    }
+
+    function closeOTPModal() {
+        document.getElementById('otpModal').classList.remove('active');
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+    }
+
+    function startOTPTimer() {
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+        
+        let timeLeft = 120; // 2 minutes
+        const timerText = document.getElementById('otpTimerText');
+        
+        otpTimerInterval = setInterval(function() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerText.textContent = 'OTP valid for ' + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            
+            if (timeLeft <= 0) {
+                clearInterval(otpTimerInterval);
+                timerText.textContent = 'OTP expired';
+                document.getElementById('resendOTPLink').style.pointerEvents = 'auto';
+            }
+            timeLeft--;
+        }, 1000);
+    }
+
+    function resendOTP() {
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        console.log('New OTP: ' + generatedOTP);
+        showToast('New OTP sent! (Demo: ' + generatedOTP + ')', 'success');
+        
+        // Reset inputs
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById('otp' + i).value = '';
+            document.getElementById('otp' + i).classList.remove('error', 'success');
+        }
+        document.getElementById('otp1').focus();
+        
+        startOTPTimer();
+    }
+
+    // Submit Investment
+    function submitInvestment() {
+        const btn = document.getElementById('investBtn');
+        btn.classList.add('btn-loading');
+        btn.disabled = true;
+        
+        // Submit the form
+        document.getElementById('investmentForm').submit();
+    }
+
+    // ==================== Toast Functions ====================
+
+    function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-times-circle',
+            warning: 'fa-exclamation-triangle',
+            info: 'fa-info-circle'
+        };
+        
+        toast.innerHTML = `
+            <i class="fas ${icons[type]} toast-icon"></i>
+            <span>${message}</span>
+            <i class="fas fa-times toast-close" onclick="this.parentElement.remove()"></i>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(function() {
+            toast.remove();
+        }, 5000);
+    }
+
+    // ==================== Receipt Functions ====================
+
+    function downloadReceipt() {
+        const txnId = document.getElementById('receiptTxnId').textContent;
+        const content = `
+Smart Mutual Fund - Investment Receipt
+=========================================
+Transaction ID: ${txnId}
+Fund: {{ fund.fund_name }}
+Type: ${document.getElementById('receiptInvType').textContent}
+Amount: ${document.getElementById('receiptAmount').textContent}
+Units: ${document.getElementById('receiptUnits').textContent}
+NAV: ${document.getElementById('receiptNAV').textContent}
+Date: ${document.getElementById('receiptDate').textContent}
+=========================================
+Thank you for investing with Smart Mutual Fund!
+        `;
+        
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'receipt_' + txnId + '.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        
+        showToast('Receipt downloaded!', 'success');
+    }
+
+    // Initialize Select2 for bank dropdown
+    $(document).ready(function() {
+        $('#bankSelect').select2({
+            theme: 'classic'
+        });
+    });
+</script>
+{% endblock %}

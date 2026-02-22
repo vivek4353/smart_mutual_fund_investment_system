@@ -1,0 +1,1682 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Management - FinVest{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --primary-color: #4F46E5;
+        --primary-hover: #4338CA;
+        --secondary-color: #F3F4F6;
+        --success-color: #10B981;
+        --warning-color: #F59E0B;
+        --error-color: #EF4444;
+        --text-primary: #1F2937;
+        --text-secondary: #6B7280;
+        --text-light: #9CA3AF;
+        --border-color: #E5E7EB;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-xl);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,133.3C960,128,1056,96,1152,90.7C1248,85,1344,107,1392,117.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+        background-size: cover;
+    }
+
+    .profile-header-content {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-photo-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+    }
+
+    .profile-photo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #FFFFFF;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.3s ease;
+    }
+
+    .profile-photo:hover {
+        transform: scale(1.05);
+    }
+
+    .photo-upload-overlay {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: var(--primary-color);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-md);
+    }
+
+    .photo-upload-overlay:hover {
+        background: var(--primary-hover);
+        transform: scale(1.1);
+    }
+
+    .photo-upload-overlay i {
+        color: white;
+        font-size: 14px;
+    }
+
+    .profile-info {
+        flex: 1;
+        color: white;
+    }
+
+    .profile-name {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .profile-id {
+        font-size: 14px;
+        opacity: 0.9;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .profile-id i {
+        font-size: 12px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.active {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10B981;
+    }
+
+    .status-badge.inactive {
+        background: rgba(239, 68, 68, 0.2);
+        color: #EF4444;
+    }
+
+    .status-badge.blocked {
+        background: rgba(245, 158, 11, 0.2);
+        color: #F59E0B;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: #FFFFFF;
+        color: var(--primary-color);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: var(--error-color);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #DC2626;
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+
+    /* Section Cards */
+    .section-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .section-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .section-card:hover::before {
+        opacity: 1;
+    }
+
+    .section-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--secondary-color);
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--primary-color);
+        font-size: 18px;
+    }
+
+    .edit-mode-indicator {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: #FEF3C7;
+        color: #92400E;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        font-weight: 600;
+        animation: pulse 2s infinite;
+    }
+
+    .edit-mode-indicator.active {
+        display: flex;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    /* Form Styles */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        position: relative;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .required {
+        color: var(--error-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: #FFFFFF;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-control:disabled {
+        background: var(--secondary-color);
+        color: var(--text-secondary);
+        cursor: not-allowed;
+    }
+
+    .form-control.error {
+        border-color: var(--error-color);
+        animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236B7280'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 20px;
+        padding-right: 40px;
+    }
+
+    .input-group {
+        display: flex;
+        position: relative;
+    }
+
+    .input-group .form-control {
+        flex: 1;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .input-group-text {
+        padding: 12px 16px;
+        background: var(--secondary-color);
+        border: 2px solid var(--border-color);
+        border-left: none;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .input-group-text:hover {
+        background: #E5E7EB;
+        color: var(--text-primary);
+    }
+
+    .input-with-action {
+        display: flex;
+        gap: 8px;
+    }
+
+    .input-with-action .form-control {
+        flex: 1;
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .btn-block {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Validation Messages */
+    .validation-message {
+        font-size: 12px;
+        margin-top: 6px;
+        display: none;
+    }
+
+    .validation-message.error {
+        color: var(--error-color);
+        display: block;
+    }
+
+    .validation-message.success {
+        color: var(--success-color);
+        display: block;
+    }
+
+    /* KYC Status */
+    .kyc-status-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 15px;
+        background: var(--secondary-color);
+        border-radius: var(--radius-md);
+    }
+
+    .kyc-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .kyc-status-badge.kyc-verified {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+
+    .kyc-status-badge.kyc-pending {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+    .kyc-status-badge.kyc-rejected {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    /* Document Upload */
+    .document-upload-area {
+        border: 2px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #FAFAFA;
+    }
+
+    .document-upload-area:hover {
+        border-color: var(--primary-color);
+        background: #F3F4F6;
+    }
+
+    .document-upload-area.dragover {
+        border-color: var(--primary-color);
+        background: #EEF2FF;
+    }
+
+    .upload-icon {
+        font-size: 36px;
+        color: var(--text-light);
+        margin-bottom: 12px;
+    }
+
+    .upload-text {
+        color: var(--text-primary);
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .uploaded-file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--secondary-color);
+        border-radius: var(--radius-md);
+        margin-top: 12px;
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .file-icon {
+        color: var(--primary-color);
+        font-size: 20px;
+    }
+
+    /* OTP Container */
+    .otp-container {
+        display: none;
+        margin-top: 15px;
+        padding: 20px;
+        background: #F3F4F6;
+        border-radius: var(--radius-md);
+        animation: slideDown 0.3s ease;
+    }
+
+    .otp-container.active {
+        display: block;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .otp-inputs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+
+    .otp-input {
+        width: 45px;
+        height: 45px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 700;
+        border: 2px solid var(--border-color);
+        border-radius: var(--radius-md);
+        transition: all 0.3s ease;
+    }
+
+    .otp-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Password Strength */
+    .password-strength {
+        margin-top: 8px;
+    }
+
+    .password-strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .password-strength-bar.strength-weak {
+        width: 33%;
+        background: var(--error-color);
+    }
+
+    .password-strength-bar.strength-medium {
+        width: 66%;
+        background: var(--warning-color);
+    }
+
+    .password-strength-bar.strength-strong {
+        width: 100%;
+        background: var(--success-color);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid var(--secondary-color);
+    }
+
+    /* Toast Notification */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xl);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+        border-left: 4px solid var(--success-color);
+    }
+
+    .toast.show {
+        transform: translateX(0);
+    }
+
+    .toast.success {
+        border-left-color: var(--success-color);
+    }
+
+    .toast.error {
+        border-left-color: var(--error-color);
+    }
+
+    .toast.warning {
+        border-left-color: var(--warning-color);
+    }
+
+    .toast i {
+        font-size: 20px;
+    }
+
+    .toast.success i {
+        color: var(--success-color);
+    }
+
+    .toast.error i {
+        color: var(--error-color);
+    }
+
+    .toast.warning i {
+        color: var(--warning-color);
+    }
+
+    /* Spinner */
+    .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .container {
+            border-radius: 0;
+        }
+
+        .header {
+            padding: 30px 20px;
+        }
+
+        .profile-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .profile-name {
+            font-size: 24px;
+        }
+
+        .header-actions {
+            justify-content: center;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .section-card {
+            padding: 20px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .toast {
+            right: 10px;
+            left: 10px;
+            transform: translateY(-100px);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+    }
+
+    /* Hover Effects */
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    /* Focus States */
+    .btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    /* Transitions */
+    * {
+        transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto;">
+    <!-- Profile Header -->
+    <header class="profile-header">
+        <div class="profile-header-content">
+            <div class="profile-photo-container">
+                <img src="{{ user.profile_image or 'https://img.freepik.com/free-vector/user-circles-set_78370-4704.jpg?semt=ais_user_personalization&w=740&q=80' }}" alt="Profile Photo" class="profile-photo" id="profilePhoto">
+                <label for="photoUpload" class="photo-upload-overlay">
+                    <i class="fas fa-camera"></i>
+                </label>
+                <input type="file" id="photoUpload" style="display: none;" accept="image/*" onchange="handlePhotoUpload(event)">
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">
+                    <span id="firstNameDisplay">{{ user.full_name.split()[0] if user.full_name else 'User' }}</span>
+                    <span id="lastNameDisplay">{{ user.full_name.split()[1] if user.full_name and ' ' in user.full_name else '' }}</span>
+                </h1>
+                <div class="profile-id">
+                    <i class="fas fa-fingerprint"></i>
+                    User ID: <strong>{{ user.user_id }}</strong>
+                </div>
+                <div class="status-badge {% if user.account_status == 'Active' %}active{% elif user.account_status == 'Blocked' %}blocked{% else %}inactive{% endif %}">
+                    <i class="fas fa-circle" style="font-size: 8px;"></i>
+                    {{ user.account_status or 'Active' }}
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="enableEditMode()">
+                <i class="fas fa-edit"></i>
+                Edit Profile
+            </button>
+            <button class="btn btn-secondary" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main style="padding: 40px; background: #F9FAFB;">
+        <!-- Personal Information Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-user"></i>
+                    Personal Information
+                </h2>
+                <div class="edit-mode-indicator" id="personalEditIndicator">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Mode</span>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">First Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="firstName" value="{{ user.full_name.split()[0] if user.full_name else '' }}" disabled>
+                    <div class="validation-message" id="firstNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="lastName" value="{{ user.full_name.split()[1] if user.full_name and ' ' in user.full_name else '' }}" disabled>
+                    <div class="validation-message" id="lastNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address <span class="required">*</span></label>
+                    <div class="input-with-action">
+                        <input type="email" class="form-control" id="email" value="{{ user.email or '' }}" disabled>
+                        <button class="btn btn-sm btn-secondary" onclick="requestEmailOTP()" id="emailVerifyBtn" style="display: none;">
+                            Verify
+                        </button>
+                    </div>
+                    <div class="validation-message" id="emailError"></div>
+                    <div class="otp-container" id="emailOTPContainer">
+                        <p style="text-align: center; margin-bottom: 10px; color: var(--text-secondary);">Enter OTP sent to your email</p>
+                        <div class="otp-inputs">
+                            <input type="text" class="form-control otp-input" maxlength="1" onkeyup="moveToNext(this, 'emailOTP2')">
+                            <input type="text" class="form-control otp-input" id="emailOTP2" maxlength="1" onkeyup="moveToNext(this, 'emailOTP3')">
+                            <input type="text" class="form-control otp-input" id="emailOTP3" maxlength="1" onkeyup="moveToNext(this, 'emailOTP4')">
+                            <input type="text" class="form-control otp-input" id="emailOTP4" maxlength="1" onkeyup="moveToNext(this, 'emailOTP5')">
+                            <input type="text" class="form-control otp-input" id="emailOTP5" maxlength="1" onkeyup="moveToNext(this, 'emailOTP6')">
+                            <input type="text" class="form-control otp-input" id="emailOTP6" maxlength="1">
+                        </div>
+                        <button class="btn btn-sm btn-primary btn-block" onclick="verifyEmailOTP()">Verify OTP</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile Number <span class="required">*</span></label>
+                    <div class="input-with-action">
+                        <input type="tel" class="form-control" id="mobile" value="{{ user.mobile or '' }}" disabled>
+                        <button class="btn btn-sm btn-secondary" onclick="requestMobileOTP()" id="mobileVerifyBtn" style="display: none;">
+                            Verify
+                        </button>
+                    </div>
+                    <div class="validation-message" id="mobileError"></div>
+                    <div class="otp-container" id="mobileOTPContainer">
+                        <p style="text-align: center; margin-bottom: 10px; color: var(--text-secondary);">Enter OTP sent to your mobile</p>
+                        <div class="otp-inputs">
+                            <input type="text" class="form-control otp-input" maxlength="1" onkeyup="moveToNext(this, 'mobileOTP2')">
+                            <input type="text" class="form-control otp-input" id="mobileOTP2" maxlength="1" onkeyup="moveToNext(this, 'mobileOTP3')">
+                            <input type="text" class="form-control otp-input" id="mobileOTP3" maxlength="1" onkeyup="moveToNext(this, 'mobileOTP4')">
+                            <input type="text" class="form-control otp-input" id="mobileOTP4" maxlength="1" onkeyup="moveToNext(this, 'mobileOTP5')">
+                            <input type="text" class="form-control otp-input" id="mobileOTP5" maxlength="1" onkeyup="moveToNext(this, 'mobileOTP6')">
+                            <input type="text" class="form-control otp-input" id="mobileOTP6" maxlength="1">
+                        </div>
+                        <button class="btn btn-sm btn-primary btn-block" onclick="verifyMobileOTP()">Verify OTP</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" value="{{ user.dob or '' }}" disabled>
+                    <div class="validation-message" id="dobError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <select class="form-control form-select" id="gender" disabled>
+                        <option value="male" {% if user.gender == 'male' %}selected{% endif %}>Male</option>
+                        <option value="female" {% if user.gender == 'female' %}selected{% endif %}>Female</option>
+                        <option value="other" {% if user.gender == 'other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Occupation</label>
+                    <select class="form-control form-select" id="occupation" disabled>
+                        <option value="student" {% if user.occupation == 'student' %}selected{% endif %}>Student</option>
+                        <option value="employee" {% if user.occupation == 'employee' %}selected{% endif %}>Employee</option>
+                        <option value="business" {% if user.occupation == 'business' %}selected{% endif %}>Business</option>
+                        <option value="freelancer" {% if user.occupation == 'freelancer' %}selected{% endif %}>Freelancer</option>
+                        <option value="retired" {% if user.occupation == 'retired' %}selected{% endif %}>Retired</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- KYC Details Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-id-card"></i>
+                    KYC Details
+                </h2>
+                <div class="edit-mode-indicator" id="kycEditIndicator">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Mode</span>
+                </div>
+            </div>
+            <div class="kyc-status-container">
+                <div class="kyc-status-badge {% if user.kyc_status == 'Verified' %}kyc-verified{% elif user.kyc_status == 'Rejected' %}kyc-rejected{% else %}kyc-pending{% endif %}">
+                    <i class="fas {% if user.kyc_status == 'Verified' %}fa-check-circle{% elif user.kyc_status == 'Rejected' %}fa-times-circle{% else %}fa-clock{% endif %}"></i>
+                    <span>{{ user.kyc_status or 'Pending' }}</span>
+                </div>
+                <span style="color: var(--text-secondary);">{% if user.kyc_status == 'Verified' %}Your KYC has been successfully verified{% else %}Your KYC is pending verification{% endif %}</span>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">PAN Number</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="panNumber" value="{{ user.pan_number or '' }}" disabled>
+                        <span class="input-group-text">
+                            <i class="fas fa-eye-slash" onclick="toggleMask('panNumber', this)"></i>
+                        </span>
+                    </div>
+                    <div class="validation-message" id="panError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Aadhaar Number</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="aadhaarNumber" value="{{ user.aadhaar_number or '' }}" disabled>
+                        <span class="input-group-text">
+                            <i class="fas fa-eye-slash" onclick="toggleMask('aadhaarNumber', this)"></i>
+                        </span>
+                    </div>
+                    <div class="validation-message" id="aadhaarError"></div>
+                </div>
+            </div>
+            <div style="margin-top: 25px;">
+                <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Uploaded Documents</h3>
+                <div class="form-grid">
+                    <div>
+                        <label class="form-label">PAN Card</label>
+                        <div class="document-upload-area" onclick="document.getElementById('panUpload').click()">
+                            <i class="fas fa-file-pdf upload-icon"></i>
+                            <p class="upload-text">Click to upload or drag and drop</p>
+                            <p style="font-size: 12px; color: var(--text-light);">PDF, JPG, PNG (MAX. 5MB)</p>
+                        </div>
+                        <input type="file" id="panUpload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png">
+                        <div class="uploaded-file" id="panFileDisplay" style="display: none;">
+                            <div class="file-info">
+                                <i class="fas fa-file-pdf file-icon"></i>
+                                <span>PAN_Card.pdf</span>
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="removeDocument('pan')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">Aadhaar Card</label>
+                        <div class="document-upload-area" onclick="document.getElementById('aadhaarUpload').click()">
+                            <i class="fas fa-file-pdf upload-icon"></i>
+                            <p class="upload-text">Click to upload or drag and drop</p>
+                            <p style="font-size: 12px; color: var(--text-light);">PDF, JPG, PNG (MAX. 5MB)</p>
+                        </div>
+                        <input type="file" id="aadhaarUpload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png">
+                        <div class="uploaded-file" id="aadhaarFileDisplay" style="display: none;">
+                            <div class="file-info">
+                                <i class="fas fa-file-pdf file-icon"></i>
+                                <span>Aadhaar_Card.pdf</span>
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="removeDocument('aadhaar')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bank Details Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-university"></i>
+                    Bank Details
+                </h2>
+                <div class="edit-mode-indicator" id="bankEditIndicator">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Mode</span>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Bank Name <span class="required">*</span></label>
+                    <select class="form-control form-select" id="bankName" disabled>
+                        <option value="">Select Bank</option>
+                        <option value="sbi" {% if user.bank_name == 'sbi' %}selected{% endif %}>State Bank of India</option>
+                        <option value="hdfc" {% if user.bank_name == 'hdfc' %}selected{% endif %}>HDFC Bank</option>
+                        <option value="icici" {% if user.bank_name == 'icici' %}selected{% endif %}>ICICI Bank</option>
+                        <option value="axis" {% if user.bank_name == 'axis' %}selected{% endif %}>Axis Bank</option>
+                        <option value="kotak" {% if user.bank_name == 'kotak' %}selected{% endif %}>Kotak Mahindra Bank</option>
+                        <option value="pnb" {% if user.bank_name == 'pnb' %}selected{% endif %}>Punjab National Bank</option>
+                        <option value="bob" {% if user.bank_name == 'bob' %}selected{% endif %}>Bank of Baroda</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="validation-message" id="bankError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Number <span class="required">*</span></label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="accountNumber" value="{{ user.account_number or '' }}" disabled>
+                        <span class="input-group-text">
+                            <i class="fas fa-eye-slash" onclick="toggleMask('accountNumber', this)"></i>
+                        </span>
+                    </div>
+                    <div class="validation-message" id="accountError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IFSC Code <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="ifscCode" value="{{ user.ifsc_code or '' }}" disabled>
+                    <div class="validation-message" id="ifscError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Type <span class="required">*</span></label>
+                    <select class="form-control form-select" id="accountType" disabled>
+                        <option value="savings" {% if user.account_type == 'savings' %}selected{% endif %}>Savings</option>
+                        <option value="current" {% if user.account_type == 'current' %}selected{% endif %}>Current</option>
+                        <option value="salary" {% if user.account_type == 'salary' %}selected{% endif %}>Salary</option>
+                        <option value="nre" {% if user.account_type == 'nre' %}selected{% endif %}>NRE</option>
+                        <option value="nro" {% if user.account_type == 'nro' %}selected{% endif %}>NRO</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Details Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Address Details
+                </h2>
+                <div class="edit-mode-indicator" id="addressEditIndicator">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Mode</span>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">Street Address <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="streetAddress" value="{{ user.address or '' }}" disabled>
+                    <div class="validation-message" id="streetError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">City <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="city" value="{{ user.city or '' }}" disabled>
+                    <div class="validation-message" id="cityError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State <span class="required">*</span></label>
+                    <select class="form-control form-select" id="state" disabled>
+                        <option value="">Select State</option>
+                        <option value="mh" {% if user.state == 'mh' %}selected{% endif %}>Maharashtra</option>
+                        <option value="dl" {% if user.state == 'dl' %}selected{% endif %}>Delhi</option>
+                        <option value="ka" {% if user.state == 'ka' %}selected{% endif %}>Karnataka</option>
+                        <option value="tn" {% if user.state == 'tn' %}selected{% endif %}>Tamil Nadu</option>
+                        <option value="gj" {% if user.state == 'gj' %}selected{% endif %}>Gujarat</option>
+                        <option value="rj" {% if user.state == 'rj' %}selected{% endif %}>Rajasthan</option>
+                        <option value="wb" {% if user.state == 'wb' %}selected{% endif %}>West Bengal</option>
+                        <option value="up" {% if user.state == 'up' %}selected{% endif %}>Uttar Pradesh</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="validation-message" id="stateError"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pincode <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="pincode" value="{{ user.pin_code or '' }}" maxlength="6" disabled>
+                    <div class="validation-message" id="pincodeError"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Features Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Security Settings
+                </h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password">
+                        <span class="input-group-text">
+                            <i class="fas fa-eye" onclick="togglePassword('currentPassword', this)"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="newPassword" placeholder="Enter new password" onkeyup="checkPasswordStrength()">
+                        <span class="input-group-text">
+                            <i class="fas fa-eye" onclick="togglePassword('newPassword', this)"></i>
+                        </span>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                    </div>
+                    <div class="validation-message" id="passwordStrengthText"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password">
+                        <span class="input-group-text">
+                            <i class="fas fa-eye" onclick="togglePassword('confirmPassword', this)"></i>
+                        </span>
+                    </div>
+                    <div class="validation-message" id="confirmPasswordError"></div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="cancelEdit()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-success" onclick="saveAllChanges()">
+                    <i class="fas fa-save"></i> Save All Changes
+                </button>
+                <button class="btn btn-primary" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Success!</span>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Global Variables
+    let editMode = false;
+    let pendingEmailOTP = false;
+    let pendingMobileOTP = false;
+
+    // Enable Edit Mode
+    function enableEditMode() {
+        editMode = true;
+        const fields = [
+            'firstName', 'lastName', 'email', 'mobile', 'dob', 'gender', 'occupation',
+            'panNumber', 'aadhaarNumber', 'bankName', 'accountNumber', 'ifscCode', 'accountType',
+            'streetAddress', 'city', 'state', 'pincode'
+        ];
+        
+        fields.forEach(field => {
+            const element = document.getElementById(field);
+            if (element && !element.hasAttribute('data-readonly')) {
+                element.disabled = false;
+            }
+        });
+
+        // Show edit indicators
+        document.getElementById('personalEditIndicator').classList.add('active');
+        document.getElementById('kycEditIndicator').classList.add('active');
+        document.getElementById('bankEditIndicator').classList.add('active');
+        document.getElementById('addressEditIndicator').classList.add('active');
+
+        showToast('Edit mode enabled. Make your changes and save.', 'warning');
+    }
+
+    // Cancel Edit
+    function cancelEdit() {
+        editMode = false;
+        location.reload(); // Simple reload to reset all fields
+    }
+
+    // Save All Changes
+    function saveAllChanges() {
+        if (!validateAllFields()) {
+            showToast('Please fix all errors before saving.', 'error');
+            return;
+        }
+
+        // Show loading state
+        const saveBtn = event.target;
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<span class="spinner"></span> Saving...';
+        saveBtn.disabled = true;
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('action', 'update_all');
+        
+        // Combine first and last name for full_name
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+        formData.append('full_name', firstName + ' ' + lastName);
+        
+        formData.append('email', document.getElementById('email').value);
+        formData.append('mobile', document.getElementById('mobile').value);
+        formData.append('dob', document.getElementById('dob').value);
+        formData.append('gender', document.getElementById('gender').value);
+        formData.append('occupation', document.getElementById('occupation').value);
+        formData.append('pan_number', document.getElementById('panNumber').value);
+        formData.append('aadhaar_number', document.getElementById('aadhaarNumber').value);
+        formData.append('bank_name', document.getElementById('bankName').value);
+        formData.append('account_number', document.getElementById('accountNumber').value);
+        formData.append('ifsc_code', document.getElementById('ifscCode').value);
+        formData.append('account_type', document.getElementById('accountType').value);
+        formData.append('address', document.getElementById('streetAddress').value);
+        formData.append('city', document.getElementById('city').value);
+        formData.append('state', document.getElementById('state').value);
+        formData.append('pin_code', document.getElementById('pincode').value);
+
+        // Add profile image if selected
+        if (selectedProfileImage) {
+            formData.append('profile_image', selectedProfileImage);
+        }
+
+        // Make actual API call to Flask backend
+        fetch('{{ url_for("profile") }}', {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Update display values
+                document.getElementById('firstNameDisplay').textContent = firstName;
+                document.getElementById('lastNameDisplay').textContent = lastName;
+
+                // Disable all fields
+                const fields = document.querySelectorAll('.form-control');
+                fields.forEach(field => field.disabled = true);
+
+                // Hide edit indicators
+                document.querySelectorAll('.edit-mode-indicator').forEach(indicator => {
+                    indicator.classList.remove('active');
+                });
+
+                showToast(data.message || 'All changes saved successfully!', 'success');
+                editMode = false;
+            } else {
+                showToast(data.message || 'Error saving changes', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Error saving changes. Please try again. ' + error.message, 'error');
+        })
+        .finally(() => {
+            // Reset button
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        });
+    }
+
+    // Validate All Fields
+    function validateAllFields() {
+        let isValid = true;
+
+        // Validate First Name
+        const firstName = document.getElementById('firstName').value.trim();
+        if (firstName.length < 2) {
+            showFieldError('firstName', 'First name must be at least 2 characters');
+            isValid = false;
+        } else {
+            hideFieldError('firstName');
+        }
+
+        // Validate Last Name
+        const lastName = document.getElementById('lastName').value.trim();
+        if (lastName.length < 2) {
+            showFieldError('lastName', 'Last name must be at least 2 characters');
+            isValid = false;
+        } else {
+            hideFieldError('lastName');
+        }
+
+        // Validate Email
+        const email = document.getElementById('email').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showFieldError('email', 'Please enter a valid email address');
+            isValid = false;
+        } else {
+            hideFieldError('email');
+        }
+
+        // Validate Mobile
+        const mobile = document.getElementById('mobile').value.trim();
+        if (!/^[6-9]\d{9}$/.test(mobile)) {
+            showFieldError('mobile', 'Please enter a valid 10-digit mobile number');
+            isValid = false;
+        } else {
+            hideFieldError('mobile');
+        }
+
+        // Validate PAN
+        const pan = document.getElementById('panNumber').value.toUpperCase();
+        if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+            showFieldError('pan', 'Please enter a valid PAN number');
+            isValid = false;
+        } else {
+            hideFieldError('pan');
+        }
+
+        // Validate Aadhaar
+        const aadhaar = document.getElementById('aadhaarNumber').value.trim();
+        if (aadhaar && !/^\d{12}$/.test(aadhaar)) {
+            showFieldError('aadhaar', 'Please enter a valid 12-digit Aadhaar number');
+            isValid = false;
+        } else {
+            hideFieldError('aadhaar');
+        }
+
+        // Validate Pincode
+        const pincode = document.getElementById('pincode').value.trim();
+        if (pincode && !/^\d{6}$/.test(pincode)) {
+            showFieldError('pincode', 'Please enter a valid 6-digit pincode');
+            isValid = false;
+        } else {
+            hideFieldError('pincode');
+        }
+
+        return isValid;
+    }
+
+    // Show Field Error
+    function showFieldError(fieldId, message) {
+        const field = document.getElementById(fieldId);
+        const errorElement = document.getElementById(fieldId + 'Error');
+        
+        field.classList.add('error');
+        errorElement.textContent = message;
+        errorElement.classList.add('error');
+    }
+
+    // Hide Field Error
+    function hideFieldError(fieldId) {
+        const field = document.getElementById(fieldId);
+        const errorElement = document.getElementById(fieldId + 'Error');
+        
+        field.classList.remove('error');
+        errorElement.classList.remove('error');
+    }
+
+    // Request Email OTP
+    function requestEmailOTP() {
+        const email = document.getElementById('email').value;
+        showToast(`OTP sent to ${email}`, 'success');
+        document.getElementById('emailOTPContainer').classList.add('active');
+        pendingEmailOTP = true;
+    }
+
+    // Verify Email OTP
+    function verifyEmailOTP() {
+        // Simulate OTP verification
+        setTimeout(() => {
+            document.getElementById('emailOTPContainer').classList.remove('active');
+            document.getElementById('emailVerifyBtn').style.display = 'none';
+            showToast('Email verified successfully!', 'success');
+            pendingEmailOTP = false;
+        }, 1000);
+    }
+
+    // Request Mobile OTP
+    function requestMobileOTP() {
+        const mobile = document.getElementById('mobile').value;
+        showToast(`OTP sent to ${mobile}`, 'success');
+        document.getElementById('mobileOTPContainer').classList.add('active');
+        pendingMobileOTP = true;
+    }
+
+    // Verify Mobile OTP
+    function verifyMobileOTP() {
+        // Simulate OTP verification
+        setTimeout(() => {
+            document.getElementById('mobileOTPContainer').classList.remove('active');
+            document.getElementById('mobileVerifyBtn').style.display = 'none';
+            showToast('Mobile number verified successfully!', 'success');
+            pendingMobileOTP = false;
+        }, 1000);
+    }
+
+    // Move to Next OTP Input
+    function moveToNext(current, nextFieldID) {
+        if (current.value.length >= current.maxLength) {
+            const nextField = document.getElementById(nextFieldID);
+            if (nextField) {
+                nextField.focus();
+            }
+        }
+    }
+
+    // Toggle Password Visibility
+    function togglePassword(fieldId, icon) {
+        const field = document.getElementById(fieldId);
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Toggle Mask for Sensitive Fields
+    function toggleMask(fieldId, icon) {
+        const field = document.getElementById(fieldId);
+        const currentValue = field.value;
+        
+        if (icon.classList.contains('fa-eye-slash')) {
+            // Show actual value
+            if (fieldId === 'panNumber') {
+                field.value = currentValue;
+            } else if (fieldId === 'aadhaarNumber') {
+                field.value = currentValue;
+            } else if (fieldId === 'accountNumber') {
+                field.value = currentValue;
+            }
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        } else {
+            // Mask value
+            if (fieldId === 'panNumber' && currentValue.length > 0) {
+                field.value = currentValue.substring(0, 3) + '****' + currentValue.substring(7);
+            } else if (fieldId === 'aadhaarNumber' && currentValue.length > 0) {
+                field.value = currentValue.substring(0, 4) + '****' + currentValue.substring(8);
+            } else if (fieldId === 'accountNumber' && currentValue.length > 0) {
+                field.value = '****' + currentValue.substring(currentValue.length - 4);
+            }
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    }
+
+    // Check Password Strength
+    function checkPasswordStrength() {
+        const password = document.getElementById('newPassword').value;
+        const strengthBar = document.getElementById('passwordStrengthBar');
+        const strengthText = document.getElementById('passwordStrengthText');
+        
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/)) strength++;
+        if (password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        strengthBar.className = 'password-strength-bar';
+        
+        if (strength <= 2) {
+            strengthBar.classList.add('strength-weak');
+            strengthText.textContent = 'Weak password';
+            strengthText.className = 'validation-message error';
+        } else if (strength <= 4) {
+            strengthBar.classList.add('strength-medium');
+            strengthText.textContent = 'Medium strength';
+            strengthText.className = 'validation-message';
+        } else {
+            strengthBar.classList.add('strength-strong');
+            strengthText.textContent = 'Strong password';
+            strengthText.className = 'validation-message success';
+        }
+    }
+
+    // Change Password
+    function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            showToast('Please fill all password fields', 'error');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            showFieldError('confirmPassword', 'Passwords do not match');
+            return;
+        }
+        
+        if (newPassword.length < 8) {
+            showToast('Password must be at least 8 characters long', 'error');
+            return;
+        }
+        
+        // Show loading state
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner"></span> Changing...';
+        btn.disabled = true;
+        
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('action', 'change_password');
+        formData.append('current_password', currentPassword);
+        formData.append('new_password', newPassword);
+        
+        // Make actual API call to Flask backend
+        fetch('{{ url_for("profile") }}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Clear password fields
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+                document.getElementById('passwordStrengthBar').className = 'password-strength-bar';
+                document.getElementById('passwordStrengthText').textContent = '';
+                
+                showToast(data.message || 'Password changed successfully!', 'success');
+            } else {
+                showToast(data.message || 'Error changing password', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Error changing password. Please try again.', 'error');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // Handle Photo Upload
+    let selectedProfileImage = null;
+    
+    function handlePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File size must be less than 5MB', 'error');
+                return;
+            }
+            
+            selectedProfileImage = file;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('profilePhoto').src = e.target.result;
+                showToast('Photo selected. Click "Save All Changes" to upload.', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Handle Document Upload
+    document.getElementById('panUpload').addEventListener('change', function(e) {
+        handleDocumentUpload(e, 'panFileDisplay');
+    });
+
+    document.getElementById('aadhaarUpload').addEventListener('change', function(e) {
+        handleDocumentUpload(e, 'aadhaarFileDisplay');
+    });
+
+    function handleDocumentUpload(event, displayId) {
+        const file = event.target.files[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File size must be less than 5MB', 'error');
+                return;
+            }
+            
+            document.getElementById(displayId).style.display = 'flex';
+            showToast(`${file.name} uploaded successfully!`, 'success');
+        }
+    }
+
+    // Remove Document
+    function removeDocument(type) {
+        const displayId = type + 'FileDisplay';
+        document.getElementById(displayId).style.display = 'none';
+        showToast('Document removed', 'warning');
+    }
+
+    // Show Toast Notification
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toast.className = 'toast show ' + type;
+        toastMessage.textContent = message;
+        
+        // Update icon based on type
+        const icon = toast.querySelector('i');
+        icon.className = type === 'success' ? 'fas fa-check-circle' : 
+                       type === 'error' ? 'fas fa-exclamation-circle' : 
+                       'fas fa-info-circle';
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Handle Logout
+    function handleLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            showToast('Logging out...', 'warning');
+            setTimeout(() => {
+                window.location.href = '{{ url_for("logout") }}';
+            }, 1500);
+        }
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mask sensitive fields on load
+        const panIcon = document.querySelector('#panNumber + .input-group-text i');
+        if (panIcon && document.getElementById('panNumber').value) {
+            toggleMask('panNumber', panIcon);
+        }
+        
+        const aadhaarIcon = document.querySelector('#aadhaarNumber + .input-group-text i');
+        if (aadhaarIcon && document.getElementById('aadhaarNumber').value) {
+            toggleMask('aadhaarNumber', aadhaarIcon);
+        }
+        
+        const accountIcon = document.querySelector('#accountNumber + .input-group-text i');
+        if (accountIcon && document.getElementById('accountNumber').value) {
+            toggleMask('accountNumber', accountIcon);
+        }
+        
+        // Add input event listeners for real-time validation
+        document.getElementById('email').addEventListener('input', function() {
+            if (editMode && this.value !== this.defaultValue) {
+                document.getElementById('emailVerifyBtn').style.display = 'block';
+            }
+        });
+        
+        document.getElementById('mobile').addEventListener('input', function() {
+            if (editMode && this.value !== this.defaultValue) {
+                document.getElementById('mobileVerifyBtn').style.display = 'block';
+            }
+        });
+    });
+
+    // Drag and Drop for Documents
+    document.querySelectorAll('.document-upload-area').forEach(area => {
+        area.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        area.addEventListener('dragleave', function() {
+            this.classList.remove('dragover');
+        });
+        
+        area.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const input = this.querySelector('input[type="file"]');
+                input.files = files;
+                input.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+</script>
+{% endblock %}

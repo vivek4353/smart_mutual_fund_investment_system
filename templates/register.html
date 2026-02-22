@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Smart Mutual Fund{% endblock %}
+
+{% block extra_css %}
+<style>
+.register-page {
+    min-height: calc(100vh - 200px);
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+}
+.register-container {
+    max-width: 700px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    padding: 40px;
+}
+.register-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.register-header h2 {
+    font-size: 32px;
+    color: #1f2937;
+    margin-bottom: 10px;
+}
+.register-header p {
+    color: #6b7280;
+}
+.form-section {
+    margin-bottom: 30px;
+}
+.form-section h3 {
+    font-size: 18px;
+    color: #1e3a8a;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e5e7eb;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.otp-verification {
+    display: none;
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.otp-verification.active {
+    display: block;
+}
+.otp-verification i {
+    font-size: 40px;
+    color: #10b981;
+    margin-bottom: 15px;
+}
+.otp-input-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 20px 0;
+}
+.otp-input-group input {
+    width: 50px;
+    height: 50px;
+    text-align: center;
+    font-size: 24px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+}
+.otp-input-group input:focus {
+    border-color: #10b981;
+    outline: none;
+}
+.terms-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+}
+.terms-checkbox input {
+    margin-top: 3px;
+}
+.terms-checkbox label {
+    color: #6b7280;
+    font-size: 14px;
+}
+.terms-checkbox a {
+    color: #3b82f6;
+    text-decoration: none;
+}
+.terms-checkbox a:hover {
+    text-decoration: underline;
+}
+.register-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+}
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #6b7280;
+}
+.login-link a {
+    color: #3b82f6;
+    font-weight: 600;
+    text-decoration: none;
+}
+.login-link a:hover {
+    text-decoration: underline;
+}
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-page">
+    <div class="register-container">
+        <div class="register-header">
+            <h2>Create Your Account</h2>
+            <p>Start your investment journey with Smart Mutual Fund</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <!-- OTP section removed -->
+            
+            <div class="form-section" id="personalDetails">
+                <h3>Personal Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="full_name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" name="dob" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" name="mobile" id="regMobile" class="form-control" placeholder="10-digit mobile number" maxlength="10" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section" id="kycDetails">
+                <h3>KYC Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PAN Number *</label>
+                        <input type="text" name="pan_number" class="form-control" placeholder="ABCDE1234F" maxlength="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Aadhaar Number</label>
+                        <input type="text" name="aadhaar" class="form-control" placeholder="12-digit aadhaar">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" name="address" class="form-control" placeholder="Enter your address">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" class="form-control" placeholder="Enter city">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" name="state" class="form-control" placeholder="Enter state">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>PIN Code</label>
+                    <input type="text" name="pin_code" class="form-control" placeholder="6-digit PIN code" maxlength="6">
+                </div>
+            </div>
+            
+            <div class="form-section" id="accountDetails">
+                <h3>Account Credentials</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Username *</label>
+                        <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" name="password" class="form-control" placeholder="Min 8 characters" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm your password" required>
+                </div>
+            </div>
+            
+            <div class="terms-checkbox">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a></label>
+            </div>
+            
+            <button type="button" class="btn btn-primary register-btn" onclick="sendRegisterOTP()">
+                <i class="fas fa-user-plus"></i> Register
+            </button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Show form sections on page load (in case of error reload)
+document.addEventListener('DOMContentLoaded', function() {
+    const personalDetails = document.getElementById('personalDetails');
+    const kycDetails = document.getElementById('kycDetails');
+    const accountDetails = document.getElementById('accountDetails');
+    // Check if there are flash messages (errors)
+    const flashMessages = document.querySelectorAll('.flash-message.error');
+    if (flashMessages.length > 0) {
+        if (personalDetails) personalDetails.style.display = 'block';
+        if (kycDetails) kycDetails.style.display = 'block';
+        if (accountDetails) accountDetails.style.display = 'block';
+    }
+});
+
+function sendRegisterOTP() {
+    // Validate required fields before submitting
+    const mobile = document.getElementById('regMobile').value;
+    if (mobile.length !== 10) {
+        alert('Please enter a valid 10-digit mobile number');
+        return;
+    }
+    const fullName = document.querySelector('input[name="full_name"]').value;
+    const email = document.querySelector('input[name="email"]').value;
+    const panNumber = document.querySelector('input[name="pan_number"]').value;
+    const username = document.querySelector('input[name="username"]').value;
+    const password = document.querySelector('input[name="password"]').value;
+    const confirmPassword = document.querySelector('input[name="confirm_password"]').value;
+    if (!fullName || !email || !panNumber || !username || !password || !confirmPassword) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    if (password !== confirmPassword) {
+        alert('Passwords do not match');
+        return;
+    }
+    document.getElementById('registerForm').submit();
+}
+</script>
+{% endblock %}

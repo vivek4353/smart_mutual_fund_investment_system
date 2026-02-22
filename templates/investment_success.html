@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Investment Successful - Smart Mutual Fund{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    .success-card { 
+        background: white; 
+        border-radius: 20px; 
+        padding: 40px; 
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+        text-align: center;
+    }
+    .success-icon {
+        width: 100px; height: 100px; 
+        background: linear-gradient(135deg, #10b981, #34d399); 
+        border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center; 
+        margin: 0 auto 25px;
+        animation: successPop 0.5s ease;
+    }
+    @keyframes successPop {
+        0% { transform: scale(0); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    .success-icon i { font-size: 50px; color: white; }
+    .success-title { color: #065f46; font-size: 32px; margin-bottom: 10px; font-weight: 700; }
+    .success-subtitle { color: #6b7280; margin-bottom: 30px; font-size: 16px; }
+    
+    .receipt-container {
+        background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+        border-radius: 16px;
+        padding: 25px;
+        margin: 25px 0;
+        text-align: left;
+        border: 1px solid #e5e7eb;
+    }
+    .receipt-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        border-bottom: 2px dashed #d1d5db;
+    }
+    .receipt-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .receipt-logo i { font-size: 24px; color: var(--primary-color); }
+    .receipt-logo span { font-weight: 700; color: var(--dark-color); font-size: 18px; }
+    .receipt-status { 
+        background: #d1fae5; color: #065f46; 
+        padding: 5px 15px; border-radius: 20px; 
+        font-size: 12px; font-weight: 600;
+    }
+    
+    .receipt-details { display: grid; gap: 12px; }
+    .receipt-row {
+        display: flex; justify-content: space-between; padding: 10px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-label { color: #6b7280; font-size: 14px; }
+    .receipt-value { font-weight: 600; color: #1f2937; font-size: 14px; }
+    .receipt-value.highlight { color: var(--primary-color); font-size: 18px; }
+    
+    .action-buttons {
+        display: flex; gap: 15px; margin-top: 30px;
+    }
+    .action-buttons .btn { flex: 1; padding: 14px; }
+    
+    .congrats-message {
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+        border: 1px solid #93c5fd;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        text-align: left;
+    }
+    .congrats-message h4 { color: #1e40af; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .congrats-message p { color: #4b5563; font-size: 14px; line-height: 1.6; margin: 0; }
+    
+    @media (max-width: 600px) {
+        .success-card { padding: 25px; }
+        .action-buttons { flex-direction: column; }
+        .receipt-header { flex-direction: column; gap: 10px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h1 class="success-title">Investment Successful!</h1>
+        <p class="success-subtitle">Your investment has been processed successfully. Welcome to the Smart Mutual Fund family!</p>
+
+        <div class="receipt-container">
+            <div class="receipt-header">
+                <div class="receipt-logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Smart Mutual Fund</span>
+                </div>
+                <span class="receipt-status"><i class="fas fa-check-circle"></i> Success</span>
+            </div>
+            
+            <div class="receipt-details">
+                <div class="receipt-row">
+                    <span class="receipt-label">Transaction ID</span>
+                    <span class="receipt-value">{{ transaction.transaction_id }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Fund Name</span>
+                    <span class="receipt-value">{{ transaction.fund_name }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Investment Type</span>
+                    <span class="receipt-value">{{ transaction.investment_type|default('Lump Sum') }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Payment Method</span>
+                    <span class="receipt-value">{{ transaction.payment_method|default('Net Banking') }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Amount Invested</span>
+                    <span class="receipt-value highlight">₹{{ "%.2f"|format(transaction.amount) }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Units Allocated</span>
+                    <span class="receipt-value">{{ "%.4f"|format(transaction.units) }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">NAV at Purchase</span>
+                    <span class="receipt-value">₹{{ "%.2f"|format(transaction.nav) }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Current Value</span>
+                    <span class="receipt-value highlight">₹{{ "%.2f"|format(transaction.units * transaction.nav) }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Date & Time</span>
+                    <span class="receipt-value">{{ now.strftime('%d %b %Y, %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="congrats-message">
+            <h4><i class="fas fa-trophy"></i> Congratulations on your investment!</h4>
+            <p>You've taken a great step towards achieving your financial goals. Track your investments anytime from your dashboard. Remember, stay invested for the long term to maximize your returns!</p>
+        </div>
+
+        <div class="action-buttons">
+            <button type="button" class="btn btn-outline" onclick="downloadReceipt()">
+                <i class="fas fa-download"></i> Download Receipt
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+        </div>
+        
+        <div style="margin-top: 25px;">
+            <a href="{{ url_for('funds') }}" style="color: var(--secondary-color); text-decoration: none; font-size: 14px;">
+                <i class="fas fa-plus"></i> Explore More Funds
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadReceipt() {
+    const txnId = '{{ transaction.transaction_id }}';
+    const fundName = '{{ transaction.fund_name }}';
+    const amount = '{{ "%.2f"|format(transaction.amount) }}';
+    const units = '{{ "%.4f"|format(transaction.units) }}';
+    const nav = '{{ "%.2f"|format(transaction.nav) }}';
+    const currentValue = '{{ "%.2f"|format(transaction.units * transaction.nav) }}';
+    const date = '{{ now.strftime("%d %b %Y, %H:%M") }}';
+    
+    const content = `
+╔════════════════════════════════════════════════════════════╗
+║            SMART MUTUAL FUND - INVESTMENT RECEIPT           ║
+╠════════════════════════════════════════════════════════════╣
+║                                                            ║
+║  Transaction ID    : ${txnId}                     ║
+║  Date             : ${date}                    ║
+║                                                            ║
+╠════════════════════════════════════════════════════════════╣
+║  FUND DETAILS                                               ║
+╠════════════════════════════════════════════════════════════╣
+║                                                            ║
+║  Fund Name         : ${fundName}                   ║
+║  NAV               : Rs.${nav}                          ║
+║                                                            ║
+╠════════════════════════════════════════════════════════════╣
+║  INVESTMENT DETAILS                                         ║
+╠════════════════════════════════════════════════════════════╣
+║                                                            ║
+║  Amount Invested   : Rs.${amount}                        ║
+║  Units Allocated  : ${units}                            ║
+║  Current Value    : Rs.${currentValue}                      ║
+║                                                            ║
+╠════════════════════════════════════════════════════════════╣
+║                                                            ║
+║  Thank you for investing with Smart Mutual Fund!           ║
+║  For any queries, contact support@smartmutualfund.com     ║
+║                                                            ║
+╚════════════════════════════════════════════════════════════╝
+    `;
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'SmartFund_Receipt_' + txnId + '.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    // Show toast
+    const container = document.querySelector('.flash-messages') || document.body;
+    const toast = document.createElement('div');
+    toast.className = 'flash-message success';
+    toast.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 9999;';
+    toast.innerHTML = '<i class="fas fa-check-circle"></i> Receipt downloaded successfully!';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+{% endblock %}

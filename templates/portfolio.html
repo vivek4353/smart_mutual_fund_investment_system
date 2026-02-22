@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}My Portfolio - Smart Mutual Fund{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #059669;
+        --secondary-color: #047857;
+        --accent-color: #10b981;
+        --danger-color: #dc2626;
+    }
+
+.portfolio-header { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-radius: 15px; padding: 30px; margin-bottom: 30px; }
+.portfolio-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.summary-card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+.summary-label { font-size: 14px; color: var(--gray); margin-bottom: 5px; }
+.summary-value { font-size: 24px; font-weight: 700; color: var(--dark-color); }
+.summary-value.positive { color: var(--accent-color); }
+.summary-value.negative { color: var(--danger-color); }
+.export-buttons { display: flex; gap: 10px; }
+.holdings-table { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); overflow-x: auto; }
+.holdings-table table { width: 100%; border-collapse: collapse; }
+.holdings-table th { text-align: left; padding: 15px; border-bottom: 2px solid #e5e7eb; color: var(--gray); font-weight: 600; }
+.holdings-table td { padding: 15px; border-bottom: 1px solid #e5e7eb; }
+.holdings-table tr:hover { background: #f9fafb; }
+.fund-name { font-weight: 600; color: var(--dark-color); }
+.fund-category { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.fund-category.equity { background: #dbeafe; color: #1d4ed8; }
+.fund-category.debt { background: #d1fae5; color: #059669; }
+.fund-category.hybrid { background: #fef3c7; color: #d97706; }
+.fund-category.elss { background: #fce7f3; color: #db2777; }
+.profit-positive { color: var(--accent-color); font-weight: 600; }
+.profit-negative { color: var(--danger-color); font-weight: 600; }
+.action-btns { display: flex; gap: 8px; }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+.allocation-section { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+.allocation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.chart-container { position: relative; height: 250px; }
+.allocation-legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 10px; }
+.legend-color { width: 16px; height: 16px; border-radius: 4px; }
+.filter-section { margin-bottom: 20px; display: flex; gap: 15px; align-items: center; }
+.search-input { padding: 10px 15px; border: 1px solid #e5e7eb; border-radius: 8px; width: 250px; }
+.filter-select { padding: 10px 15px; border: 1px solid #e5e7eb; border-radius: 8px; }
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+.modal-content { background: var(--white); margin: 10% auto; padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; }
+.modal-close { float: right; font-size: 28px; cursor: pointer; }
+@media (max-width: 768px) { .allocation-grid { grid-template-columns: 1fr; } .export-buttons { flex-wrap: wrap; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <div class="portfolio-header">
+        <h1><i class="fas fa-briefcase"></i> My Portfolio</h1>
+        <p>Track your mutual fund investments and performance</p>
+    </div>
+
+    <div class="portfolio-summary">
+        <div class="summary-card">
+            <div class="summary-label">Total Invested</div>
+            <div class="summary-value">Rs.{{ total_invested|default(0)|round|int }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Current Value</div>
+            <div class="summary-value">Rs.{{ total_value|default(0)|round|int }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Profit/Loss</div>
+            <div class="summary-value {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
+                {% if total_profit >= 0 %}+{% endif %}Rs.{{ total_profit|default(0)|round|int }}
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Total Funds</div>
+            <div class="summary-value">{{ investments|length }}</div>
+        </div>
+    </div>
+
+    <div class="holdings-table" style="margin-top: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2><i class="fas fa-list"></i> Holdings</h2>
+            <div class="export-buttons">
+                <button class="btn btn-outline" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="btn btn-outline" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+                <button class="btn btn-outline" onclick="emailReport()"><i class="fas fa-envelope"></i> Email</button>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search funds..." onkeyup="filterTable()">
+            <select class="filter-select" id="categoryFilter" onchange="filterTable()">
+                <option value="">All Categories</option>
+                <option value="equity">Equity</option>
+                <option value="debt">Debt</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="elss">ELSS</option>
+            </select>
+        </div>
+
+        <table id="holdingsTable">
+            <thead>
+                <tr>
+                    <th>Fund Name</th>
+                    <th>Category</th>
+                    <th>Units</th>
+                    <th>Avg NAV</th>
+                    <th>Current NAV</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>Profit/Loss</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in investments %}
+                <tr data-category="{{ inv.fund.category|lower }}">
+                    <td class="fund-name">{{ inv.fund.fund_name }}</td>
+                    <td><span class="fund-category {{ inv.fund.category|lower }}">{{ inv.fund.category }}</span></td>
+                    <td>{{ "%.3f"|format(inv.units) }}</td>
+                    <td>Rs.{{ "%.2f"|format(inv.avg_nav) }}</td>
+                    <td>Rs.{{ "%.2f"|format(inv.fund.nav) }}</td>
+                    <td>Rs.{{ inv.invested_amount|round|int }}</td>
+                    <td>Rs.{{ inv.current_value|round|int }}</td>
+                    <td class="{% if inv.profit_loss >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+                        {% if inv.profit_loss >= 0 %}+{% endif %}{{ inv.profit_loss|round|int }}
+                    </td>
+                    <td class="action-btns">
+                        <a href="{{ url_for('fund_details', fund_id=inv.fund.fund_id) }}" class="btn btn-sm btn-outline">View</a>
+<button class="btn btn-sm btn-primary" onclick="openRedeemModal({{ inv.invest_id }}, {{ inv.units }})">Redeem</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" style="text-align: center; padding: 40px;">No investments yet. <a href="{{ url_for('funds') }}">Explore Funds</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="allocation-section" style="margin-top: 30px;">
+        <h2><i class="fas fa-chart-pie"></i> Allocation</h2>
+        <div class="allocation-grid">
+            <div class="chart-container">
+                <canvas id="allocationChart"></canvas>
+            </div>
+            <div class="allocation-legend">
+                {% set categories = {} %}
+                {% for inv in investments %}
+                    {% set current = categories[inv.fund.category] | default(0) %}
+                    {% set _ = categories.update({inv.fund.category: current + inv.current_value}) %}
+                {% endfor %}
+                {% for cat, val in categories.items() %}
+                <div class="legend-item">
+                    <div class="legend-color" style="background: {% if cat == 'Equity' %}#3b82f6{% elif cat == 'Debt' %}#10b981{% elif cat == 'Hybrid' %}#f59e0b{% else %}#ec4899{% endif %};"></div>
+                    <span>{{ cat }}: Rs.{{ val|round|int }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Redeem Modal -->
+<div id="redeemModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeRedeemModal()">x</span>
+        <h2>Redeem Investment</h2>
+        <form method="POST" id="redeemForm" action="">
+            <input type="hidden" name="investment_id" id="redeemInvestmentId">
+            <div class="form-group">
+                <label>Units to Redeem</label>
+                <input type="number" name="units" id="redeemUnits" class="form-control" min="0" step="0.001" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Redeem</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+var allocationData = {{ allocation | default({}) | tojson }};
+var ctx = document.getElementById('allocationChart').getContext('2d');
+var myChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys(allocationData),
+        datasets: [{
+            data: Object.values(allocationData),
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+function filterTable() {
+    var search = document.getElementById('searchInput').value.toLowerCase();
+    var category = document.getElementById('categoryFilter').value;
+    var rows = document.querySelectorAll('#holdingsTable tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var name = row.cells[0].textContent.toLowerCase();
+        var cat = row.getAttribute('data-category');
+        var match = name.indexOf(search) !== -1 && (category === '' || cat === category);
+        row.style.display = match ? '' : 'none';
+    }
+}
+
+function exportPDF() { 
+    window.location.href = '/export_portfolio_pdf';
+}
+
+function exportExcel() { 
+    window.location.href = '/export_portfolio_excel';
+}
+
+function emailReport() {
+    fetch('/email_portfolio_report', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+    })
+    .catch(error => {
+        alert('Error sending email. Please try again.');
+    });
+}
+
+function openRedeemModal(investmentId, availableUnits) { 
+    document.getElementById('redeemInvestmentId').value = investmentId; 
+    document.getElementById('redeemForm').action = '/redeem/' + investmentId;
+    document.getElementById('redeemUnits').max = availableUnits;
+    document.getElementById('redeemUnits').placeholder = 'Max: ' + availableUnits.toFixed(3);
+    document.getElementById('redeemModal').style.display = 'block'; 
+}
+
+function redeemFull(units) {
+    document.getElementById('redeemUnits').value = units;
+}
+function closeRedeemModal() { 
+    document.getElementById('redeemModal').style.display = 'none'; 
+}
+window.onclick = function(event) { 
+    if (event.target == document.getElementById('redeemModal')) closeRedeemModal(); 
+}
+</script>
+{% endblock %}

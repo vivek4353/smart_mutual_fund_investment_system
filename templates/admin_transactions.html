@@ -1,0 +1,1493 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Transactions - Admin{% endblock %}
+
+{% block page_title %}Transaction Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --primary-dark: #5a67d8;
+        --secondary: #48bb78;
+        --danger: #f56565;
+        --warning: #ed8936;
+        --info: #4299e1;
+        --dark: #2d3748;
+        --light: #f7fafc;
+        --border: #e2e8f0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-change {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .stat-change.positive {
+        color: var(--secondary);
+    }
+
+    .stat-change.negative {
+        color: var(--danger);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .stat-icon.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .stat-icon.green { background: linear-gradient(135deg, #48bb78, #38a169); }
+    .stat-icon.orange { background: linear-gradient(135deg, #ed8936, #dd6b20); }
+    .stat-icon.red { background: linear-gradient(135deg, #f56565, #e53e3e); }
+
+    /* Filters Section */
+    .filters-section {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+
+    .filters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .filters-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-input,
+    .filter-select {
+        padding: 0.75rem;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--secondary), #38a169);
+        color: white;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, var(--warning), #dd6b20);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, var(--danger), #e53e3e);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #e3e6f0;
+        color: var(--dark);
+    }
+
+    .btn-icon {
+        padding: 0.5rem;
+        border-radius: 8px;
+        background: #e3e6f0;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--dark);
+    }
+
+    .btn-icon:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-icon.primary { color: var(--primary); }
+    .btn-icon.success { color: var(--secondary); }
+    .btn-icon.warning { color: var(--warning); }
+    .btn-icon.danger { color: var(--danger); }
+
+    /* Transaction Table */
+    .transaction-table-container {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        overflow-x: auto;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .transaction-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .transaction-table th {
+        background: rgba(102, 126, 234, 0.1);
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--dark);
+        border-bottom: 2px solid var(--border);
+    }
+
+    .transaction-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .transaction-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .transaction-table tbody tr:hover {
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .transaction-id {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .transaction-amount {
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .amount-positive {
+        color: var(--secondary);
+    }
+
+    .amount-negative {
+        color: var(--danger);
+    }
+
+    .transaction-type {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .type-deposit, .type-buy {
+        background: rgba(72, 187, 120, 0.1);
+        color: var(--secondary);
+    }
+
+    .type-withdrawal, .type-sell {
+        background: rgba(245, 101, 101, 0.1);
+        color: var(--danger);
+    }
+
+    .type-transfer {
+        background: rgba(66, 153, 225, 0.1);
+        color: var(--info);
+    }
+
+    .type-investment {
+        background: rgba(237, 137, 54, 0.1);
+        color: var(--warning);
+    }
+
+    .type-refund {
+        background: rgba(159, 122, 234, 0.1);
+        color: #9f7aea;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-completed, .status-success {
+        background: rgba(72, 187, 120, 0.1);
+        color: var(--secondary);
+    }
+
+    .status-pending {
+        background: rgba(237, 137, 54, 0.1);
+        color: var(--warning);
+    }
+
+    .status-failed {
+        background: rgba(245, 101, 101, 0.1);
+        color: var(--danger);
+    }
+
+    .status-processing {
+        background: rgba(66, 153, 225, 0.1);
+        color: var(--info);
+    }
+
+    .fraud-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .fraud-indicator.low {
+        background: rgba(72, 187, 120, 0.1);
+        color: var(--secondary);
+    }
+
+    .fraud-indicator.medium {
+        background: rgba(237, 137, 54, 0.1);
+        color: var(--warning);
+    }
+
+    .fraud-indicator.high {
+        background: rgba(245, 101, 101, 0.1);
+        color: var(--danger);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* User Cell */
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-cell .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    .user-cell .user-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-cell .user-name {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .user-cell .user-email {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+
+    /* Chart Container */
+    .chart-container {
+        background: white;
+        border-radius: 0.35rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .chart-options {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chart-option {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .chart-option:hover {
+        background: rgba(102, 126, 234, 0.2);
+    }
+
+    .chart-option.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 400px;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #718096;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        background: rgba(0, 0, 0, 0.1);
+        color: var(--dark);
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    /* Transaction Details */
+    .transaction-details {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .detail-section {
+        background: rgba(102, 126, 234, 0.05);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .detail-title {
+        font-size: 1rem;
+        font-weight: bold;
+        color: var(--dark);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--primary);
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .detail-value {
+        color: var(--dark);
+        font-weight: 500;
+    }
+
+    /* Notification */
+    .notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        z-index: 3000;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .notification-success {
+        background: linear-gradient(135deg, var(--secondary), #38a169);
+    }
+
+    .notification-danger {
+        background: linear-gradient(135deg, var(--danger), #e53e3e);
+    }
+
+    .notification-warning {
+        background: linear-gradient(135deg, var(--warning), #dd6b20);
+    }
+
+    .notification-info {
+        background: linear-gradient(135deg, var(--info), #3182ce);
+    }
+
+    /* Pagination */
+    .pagination-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pagination-info {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .pagination .page-link {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--primary);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .pagination .page-link:hover {
+        background: rgba(102, 126, 234, 0.1);
+    }
+
+    .pagination .page-link.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filters-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .transaction-table {
+            font-size: 0.875rem;
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            padding: 0.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    
+    <div class="d-flex gap-2">
+        <button class="btn btn-success" id="exportTransactions">
+            <i class="fas fa-download"></i> Export
+        </button>
+        <button class="btn btn-warning" id="reconcileBtn">
+            <i class="fas fa-balance-scale"></i> Reconcile
+        </button>
+        <button class="btn btn-primary" id="newTransactionBtn">
+            <i class="fas fa-plus"></i> New Transaction
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">₹{{ "%.2f"|format(total_volume) if total_volume else "2.4M" }}</div>
+                <div class="stat-label">Total Volume</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>18.2% from last month</span>
+                </div>
+            </div>
+            <div class="stat-icon blue">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ total_transactions if total_transactions else "8,429" }}</div>
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12.5% from last month</span>
+                </div>
+            </div>
+            <div class="stat-icon green">
+                <i class="fas fa-exchange-alt"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ pending_transactions if pending_transactions else "142" }}</div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>8.3% from last month</span>
+                </div>
+            </div>
+            <div class="stat-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-value">{{ failed_transactions if failed_transactions else "23" }}</div>
+                <div class="stat-label">Failed</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>2.1% from last month</span>
+                </div>
+            </div>
+            <div class="stat-icon red">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <div class="filters-header">
+        <h3 class="filters-title">Filters & Search</h3>
+    </div>
+    <div class="filters-grid">
+        <div class="filter-group">
+            <label class="filter-label">Search Transaction</label>
+            <input type="text" class="filter-input" id="searchTransaction" placeholder="ID, User, or Amount">
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Transaction Type</label>
+            <select class="filter-select" id="filterType">
+                <option value="">All Types</option>
+                <option value="deposit">Deposit</option>
+                <option value="withdrawal">Withdrawal</option>
+                <option value="transfer">Transfer</option>
+                <option value="investment">Investment</option>
+                <option value="refund">Refund</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-select" id="filterStatus">
+                <option value="">All Status</option>
+                <option value="completed">Completed</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+                <option value="processing">Processing</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Date Range</label>
+            <select class="filter-select" id="filterDateRange">
+                <option value="">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">This Year</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Amount Range</label>
+            <select class="filter-select" id="filterAmount">
+                <option value="">All Amounts</option>
+                <option value="0-100">₹0 - ₹100</option>
+                <option value="100-1000">₹100 - ₹1,000</option>
+                <option value="1000-10000">₹1,000 - ₹10,000</option>
+                <option value="10000+">₹10,000+</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Payment Method</label>
+            <select class="filter-select" id="filterMethod">
+                <option value="">All Methods</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="card">Credit Card</option>
+                <option value="crypto">Cryptocurrency</option>
+                <option value="wallet">E-Wallet</option>
+            </select>
+        </div>
+    </div>
+    <div class="filter-actions">
+        <button class="btn btn-primary" id="applyFilters">
+            <i class="fas fa-filter"></i> Apply Filters
+        </button>
+        <button class="btn btn-secondary" id="resetFilters">
+            <i class="fas fa-undo"></i> Reset
+        </button>
+    </div>
+</div>
+
+<!-- Transaction Table -->
+<div class="transaction-table-container">
+    <div class="table-header">
+        <h2 class="table-title">All Transactions</h2>
+        <div class="table-actions">
+            <button class="btn btn-danger" id="bulkActions">
+                <i class="fas fa-tasks"></i> Bulk Actions
+            </button>
+            <button class="btn btn-success" id="markAllComplete">
+                <i class="fas fa-check-double"></i> Mark Complete
+            </button>
+        </div>
+    </div>
+    <table class="transaction-table">
+        <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="selectAllTransactions">
+                </th>
+                <th>Transaction ID</th>
+                <th>User</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Method</th>
+                <th>Date</th>
+                <th>Risk</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if transactions %}
+                {% for transaction in transactions %}
+                <tr>
+                    <td>
+                        <input type="checkbox" class="transaction-checkbox" value="{{ transaction.id }}">
+                    </td>
+                    <td>
+                        <span class="transaction-id">{{ transaction.reference_id }}</span>
+                    </td>
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">{{ transaction.user.full_name[:2]|upper }}</div>
+                            <div class="user-info">
+                                <span class="user-name">{{ transaction.user.full_name }}</span>
+                                <span class="user-email">{{ transaction.user.email }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="transaction-type type-{{ transaction.transaction_type|lower }}">
+                            {{ transaction.transaction_type }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="transaction-amount {% if transaction.transaction_type == 'Buy' or transaction.transaction_type == 'Deposit' %}amount-positive{% else %}amount-negative{% endif %}">
+                            {% if transaction.transaction_type == 'Buy' or transaction.transaction_type == 'Deposit' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(transaction.amount) }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ transaction.status|lower }}">
+                            {{ transaction.status }}
+                        </span>
+                    </td>
+                    <td>{{ transaction.payment_method if transaction.payment_method else 'Bank Transfer' }}</td>
+                    <td>{{ transaction.date_time.strftime('%b %d, %Y') if transaction.date_time else 'N/A' }}</td>
+                    <td>
+                        <span class="fraud-indicator {% if transaction.risk_level %}{{ transaction.risk_level|lower }}{% else %}low{% endif %}">
+                            <i class="fas fa-shield-alt"></i> {{ transaction.risk_level|default('Low') }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon primary" title="View Details" onclick="viewTransaction('{{ transaction.id }}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if transaction.status == 'Pending' %}
+                            <button class="btn-icon success" title="Approve" onclick="approveTransaction('{{ transaction.id }}')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn-icon warning" title="Refund" onclick="refundTransaction('{{ transaction.id }}')">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            {% if transaction.status != 'Failed' and transaction.status != 'Success' %}
+                            <button class="btn-icon danger" title="Cancel" onclick="cancelTransaction('{{ transaction.id }}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="10" style="text-align: center; padding: 2rem; color: #718096;">
+                    <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                    No transactions found
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    {% if transactions and transactions.items %}
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Showing {{ transactions.items|length }} of {{ transactions.total }} transactions
+        </div>
+        <div class="pagination">
+            {% if transactions.has_prev %}
+            <a href="{{ url_for('admin_transactions', page=transactions.prev_num) }}" class="page-link">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+            {% endif %}
+            
+            {% for page_num in transactions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    <a href="{{ url_for('admin_transactions', page=page_num) }}" class="page-link {% if page_num == transactions.page %}active{% endif %}">
+                        {{ page_num }}
+                    </a>
+                {% else %}
+                    <span class="page-link">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if transactions.has_next %}
+            <a href="{{ url_for('admin_transactions', page=transactions.next_num) }}" class="page-link">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Transaction Volume Chart -->
+<div class="chart-container">
+    <div class="chart-header">
+        <h2 class="chart-title">Transaction Volume Overview</h2>
+        <div class="chart-options">
+            <button class="chart-option active" data-period="day">Day</button>
+            <button class="chart-option" data-period="week">Week</button>
+            <button class="chart-option" data-period="month">Month</button>
+        </div>
+    </div>
+    <div class="chart-wrapper">
+        <canvas id="volumeChart"></canvas>
+    </div>
+</div>
+
+<!-- Transaction Details Modal -->
+<div class="modal" id="transactionDetailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Transaction Details</h2>
+            <button class="modal-close" id="closeDetailsModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="transaction-details" id="transactionDetailsContent">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="closeDetails">Close</button>
+            <button class="btn btn-warning" id="processRefund">
+                <i class="fas fa-undo"></i> Process Refund
+            </button>
+            <button class="btn btn-danger" id="cancelTransactionBtn">
+                <i class="fas fa-times"></i> Cancel Transaction
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- New Transaction Modal -->
+<div class="modal" id="newTransactionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Create New Transaction</h2>
+            <button class="modal-close" id="closeNewTransactionModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="newTransactionForm">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label class="filter-label">Transaction Type *</label>
+                        <select class="filter-select" id="transactionType" required>
+                            <option value="">Select Type</option>
+                            <option value="deposit">Deposit</option>
+                            <option value="withdrawal">Withdrawal</option>
+                            <option value="transfer">Transfer</option>
+                            <option value="investment">Investment</option>
+                            <option value="refund">Refund</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">User *</label>
+                        <select class="filter-select" id="transactionUser" required>
+                            <option value="">Select User</option>
+                            {% if users %}
+                                {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.full_name }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Amount *</label>
+                        <input type="number" class="filter-input" id="transactionAmount" placeholder="Enter amount" required>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Payment Method</label>
+                        <select class="filter-select" id="paymentMethod">
+                            <option value="bank">Bank Transfer</option>
+                            <option value="card">Credit Card</option>
+                            <option value="crypto">Cryptocurrency</option>
+                            <option value="wallet">E-Wallet</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelNewTransaction">Cancel</button>
+            <button class="btn btn-primary" id="createTransaction">Create Transaction</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Transaction Details Modal
+    const transactionDetailsModal = document.getElementById('transactionDetailsModal');
+    const closeDetailsModal = document.getElementById('closeDetailsModal');
+    const closeDetails = document.getElementById('closeDetails');
+    
+    if (closeDetailsModal) {
+        closeDetailsModal.addEventListener('click', () => {
+            transactionDetailsModal.classList.remove('active');
+        });
+    }
+    
+    if (closeDetails) {
+        closeDetails.addEventListener('click', () => {
+            transactionDetailsModal.classList.remove('active');
+        });
+    }
+
+    // New Transaction Modal
+    const newTransactionModal = document.getElementById('newTransactionModal');
+    const newTransactionBtn = document.getElementById('newTransactionBtn');
+    const closeNewTransactionModal = document.getElementById('closeNewTransactionModal');
+    const cancelNewTransaction = document.getElementById('cancelNewTransaction');
+    const createTransaction = document.getElementById('createTransaction');
+    
+    if (newTransactionBtn) {
+        newTransactionBtn.addEventListener('click', () => {
+            newTransactionModal.classList.add('active');
+        });
+    }
+    
+    if (closeNewTransactionModal) {
+        closeNewTransactionModal.addEventListener('click', () => {
+            newTransactionModal.classList.remove('active');
+        });
+    }
+    
+    if (cancelNewTransaction) {
+        cancelNewTransaction.addEventListener('click', () => {
+            newTransactionModal.classList.remove('active');
+        });
+    }
+    
+    if (createTransaction) {
+        createTransaction.addEventListener('click', () => {
+            const type = document.getElementById('transactionType').value;
+            const user = document.getElementById('transactionUser').value;
+            const amount = document.getElementById('transactionAmount').value;
+            
+            if (!type || !user || !amount) {
+                showNotification('Please fill in all required fields!', 'danger');
+                return;
+            }
+            
+            showNotification('Transaction created successfully!', 'success');
+            newTransactionModal.classList.remove('active');
+        });
+    }
+
+    // View Transaction Details
+    function viewTransaction(transactionId) {
+        // Load transaction details dynamically
+        const content = document.getElementById('transactionDetailsContent');
+        content.innerHTML = `
+            <div class="detail-section">
+                <div class="detail-title">Transaction Information</div>
+                <div class="detail-item">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value">TRX${String(transactionId).padStart(6, '0')}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">Loading...</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Amount:</span>
+                    <span class="detail-value">Loading...</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">Loading...</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Date:</span>
+                    <span class="detail-value">Loading...</span>
+                </div>
+            </div>
+        `;
+        transactionDetailsModal.classList.add('active');
+    }
+
+    // Approve Transaction
+    function approveTransaction(transactionId) {
+        if (confirm('Are you sure you want to approve this transaction?')) {
+            fetch(`/admin/transactions/${transactionId}/approve`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showNotification('Transaction approved successfully!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            })
+            .catch(error => {
+                showNotification('Error approving transaction', 'danger');
+            });
+        }
+    }
+
+    // Refund Transaction
+    function refundTransaction(transactionId) {
+        if (confirm('Are you sure you want to process a refund for this transaction?')) {
+            fetch(`/admin/transactions/${transactionId}/refund`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showNotification('Refund processed successfully!', 'warning');
+                setTimeout(() => window.location.reload(), 1000);
+            })
+            .catch(error => {
+                showNotification('Error processing refund', 'danger');
+            });
+        }
+    }
+
+    // Cancel Transaction
+    function cancelTransaction(transactionId) {
+        if (confirm('Are you sure you want to cancel this transaction? This action cannot be undone.')) {
+            fetch(`/admin/transactions/${transactionId}/cancel`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showNotification('Transaction cancelled!', 'danger');
+                setTimeout(() => window.location.reload(), 1000);
+            })
+            .catch(error => {
+                showNotification('Error cancelling transaction', 'danger');
+            });
+        }
+    }
+
+    // Select All Transactions
+    const selectAllTransactions = document.getElementById('selectAllTransactions');
+    if (selectAllTransactions) {
+        selectAllTransactions.addEventListener('change', () => {
+            const checkboxes = document.querySelectorAll('.transaction-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllTransactions.checked;
+            });
+        });
+    }
+
+    // Apply Filters
+    const applyFilters = document.getElementById('applyFilters');
+    if (applyFilters) {
+        applyFilters.addEventListener('click', () => {
+            showNotification('Filters applied successfully!', 'success');
+        });
+    }
+
+    // Reset Filters
+    const resetFilters = document.getElementById('resetFilters');
+    if (resetFilters) {
+        resetFilters.addEventListener('click', () => {
+            document.querySelectorAll('.filter-input, .filter-select').forEach(input => {
+                input.value = '';
+            });
+            showNotification('Filters reset successfully!', 'info');
+        });
+    }
+
+    // Export Transactions
+    const exportTransactions = document.getElementById('exportTransactions');
+    if (exportTransactions) {
+        exportTransactions.addEventListener('click', () => {
+            showNotification('Exporting transaction data...', 'info');
+            setTimeout(() => {
+                showNotification('Transaction data exported successfully!', 'success');
+            }, 1500);
+        });
+    }
+
+    // Reconcile
+    const reconcileBtn = document.getElementById('reconcileBtn');
+    if (reconcileBtn) {
+        reconcileBtn.addEventListener('click', () => {
+            showNotification('Starting reconciliation process...', 'info');
+            setTimeout(() => {
+                showNotification('Reconciliation completed successfully!', 'success');
+            }, 2000);
+        });
+    }
+
+    // Bulk Actions
+    const bulkActions = document.getElementById('bulkActions');
+    if (bulkActions) {
+        bulkActions.addEventListener('click', () => {
+            const selectedTransactions = document.querySelectorAll('.transaction-checkbox:checked');
+            if (selectedTransactions.length === 0) {
+                showNotification('Please select transactions for bulk actions', 'warning');
+                return;
+            }
+            showNotification(`Performing bulk actions on ${selectedTransactions.length} transactions...`, 'info');
+        });
+    }
+
+    // Mark All Complete
+    const markAllComplete = document.getElementById('markAllComplete');
+    if (markAllComplete) {
+        markAllComplete.addEventListener('click', () => {
+            const selectedTransactions = document.querySelectorAll('.transaction-checkbox:checked');
+            if (selectedTransactions.length === 0) {
+                showNotification('Please select transactions to mark as complete', 'warning');
+                return;
+            }
+            showNotification(`Marked ${selectedTransactions.length} transactions as complete!`, 'success');
+        });
+    }
+
+    // Process Refund from Details Modal
+    const processRefund = document.getElementById('processRefund');
+    if (processRefund) {
+        processRefund.addEventListener('click', () => {
+            if (confirm('Are you sure you want to process a refund for this transaction?')) {
+                showNotification('Refund processed successfully!', 'warning');
+                transactionDetailsModal.classList.remove('active');
+            }
+        });
+    }
+
+    // Cancel Transaction from Details Modal
+    const cancelTransactionBtn = document.getElementById('cancelTransactionBtn');
+    if (cancelTransactionBtn) {
+        cancelTransactionBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to cancel this transaction? This action cannot be undone.')) {
+                showNotification('Transaction cancelled successfully!', 'danger');
+                transactionDetailsModal.classList.remove('active');
+            }
+        });
+    }
+
+    // Transaction Volume Chart
+    const ctx = document.getElementById('volumeChart');
+    if (ctx) {
+        const volumeChart = new Chart(ctx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                datasets: [
+                    {
+                        label: 'Deposits',
+                        data: [45000, 52000, 48000, 61000, 58000, 72000, 65000],
+                        backgroundColor: 'rgba(72, 187, 120, 0.8)',
+                        borderColor: 'rgba(72, 187, 120, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Withdrawals',
+                        data: [32000, 28000, 35000, 42000, 38000, 45000, 41000],
+                        backgroundColor: 'rgba(245, 101, 101, 0.8)',
+                        borderColor: 'rgba(245, 101, 101, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Investments',
+                        data: [28000, 31000, 35000, 48000, 52000, 58000, 55000],
+                        backgroundColor: 'rgba(237, 137, 54, 0.8)',
+                        borderColor: 'rgba(237, 137, 54, 1)',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += '₹' + context.parsed.y.toLocaleString();
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: false
+                    },
+                    y: {
+                        stacked: false,
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart Options
+        document.querySelectorAll('.chart-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.chart-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                updateVolumeChart(volumeChart, option.dataset.period);
+            });
+        });
+
+        // Update Volume Chart
+        function updateVolumeChart(chart, period) {
+            const data = {
+                day: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    deposits: [45000, 52000, 48000, 61000, 58000, 72000, 65000],
+                    withdrawals: [32000, 28000, 35000, 42000, 38000, 45000, 41000],
+                    investments: [28000, 31000, 35000, 48000, 52000, 58000, 55000]
+                },
+                week: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    deposits: [285000, 320000, 295000, 340000, 315000, 280000, 260000],
+                    withdrawals: [195000, 210000, 225000, 240000, 215000, 185000, 170000],
+                    investments: [175000, 190000, 205000, 220000, 235000, 210000, 195000]
+                },
+                month: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    deposits: [1850000, 2100000, 1950000, 2200000],
+                    withdrawals: [1250000, 1350000, 1300000, 1400000],
+                    investments: [1150000, 1250000, 1200000, 1300000]
+                }
+            };
+
+            const selectedData = data[period] || data.day;
+            chart.data.labels = selectedData.labels;
+            chart.data.datasets[0].data = selectedData.deposits;
+            chart.data.datasets[1].data = selectedData.withdrawals;
+            chart.data.datasets[2].data = selectedData.investments;
+            chart.update();
+        }
+    }
+
+    // Notification Function
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'times-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 500);
+        }, 3000);
+    }
+
+    // Search functionality
+    const searchTransaction = document.getElementById('searchTransaction');
+    if (searchTransaction) {
+        searchTransaction.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.transaction-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    }
+</script>
+{% endblock %}

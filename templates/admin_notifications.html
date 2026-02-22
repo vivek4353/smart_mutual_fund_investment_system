@@ -1,0 +1,1678 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Notifications - Smart Mutual Fund{% endblock %}
+
+{% block page_title %}Notification Center{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Additional styles for notifications page */
+    .compose-section {
+        background: var(--white);
+        border-radius: 0.35rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        color: var(--dark-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    /* Recipients */
+    .recipients-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .recipient-option {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .recipient-option:hover {
+        border-color: var(--primary-color);
+        background: rgba(78, 115, 223, 0.05);
+    }
+
+    .recipient-option input {
+        margin-right: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 1.25rem;
+        border: none;
+        border-radius: 0.35rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2e59d9;
+    }
+
+    .btn-secondary {
+        background: #f8f9fc;
+        color: var(--dark-color);
+        border: 1px solid #e3e6f0;
+    }
+
+    .btn-secondary:hover {
+        background: #eaecf4;
+    }
+
+    .btn-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #17a673;
+    }
+
+    .btn-danger {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #e02d4f;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-icon {
+        padding: 0.5rem;
+        background: none;
+        border: none;
+        color: var(--secondary-color);
+        cursor: pointer;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+        background: #f8f9fc;
+        color: var(--dark-color);
+    }
+
+    /* Template Grid */
+    .template-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .template-card {
+        background: white;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .template-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+        border-color: var(--primary-color);
+    }
+
+    .template-header {
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .template-title {
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .template-category {
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+        background: #f8f9fc;
+        padding: 0.125rem 0.5rem;
+        border-radius: 0.75rem;
+    }
+
+    .template-preview {
+        padding: 1rem;
+        color: var(--dark-color);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .template-footer {
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8f9fc;
+    }
+
+    .template-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+    }
+
+    .template-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .template-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Tables */
+    .table-container {
+        background: white;
+        border-radius: 0.35rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .table-header {
+        padding: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .table-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-input {
+        padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        width: 250px;
+        font-size: 0.875rem;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--secondary-color);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #f8f9fc;
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--secondary-color);
+        font-size: 0.8rem;
+        border-bottom: 2px solid #e3e6f0;
+    }
+
+    td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e3e6f0;
+        font-size: 0.875rem;
+    }
+
+    tr:hover {
+        background: rgba(78, 115, 223, 0.02);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.625rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-badge.sent, .status-badge.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+
+    .status-badge.pending, .status-badge.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning-color);
+    }
+
+    .status-badge.failed, .status-badge.danger {
+        background: rgba(231, 74, 59, 0.1);
+        color: var(--danger-color);
+    }
+
+    .status-badge.scheduled {
+        background: rgba(54, 185, 204, 0.1);
+        color: var(--info-color);
+    }
+
+    /* Charts */
+    .chart-container {
+        background: white;
+        border-radius: 0.35rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        height: auto;
+        max-height: 350px;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .chart-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .chart-options {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chart-option {
+        padding: 0.5rem 1rem;
+        border: 1px solid #e3e6f0;
+        background: white;
+        border-radius: 0.25rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .chart-option:hover {
+        border-color: var(--primary-color);
+    }
+
+    .chart-option.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 0.35rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        padding: 1.25rem;
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.125rem;
+    }
+
+    .stat-icon.primary {
+        background: rgba(78, 115, 223, 0.1);
+        color: var(--primary-color);
+    }
+
+    .stat-icon.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+
+    .stat-icon.info {
+        background: rgba(54, 185, 204, 0.1);
+        color: var(--info-color);
+    }
+
+    .stat-icon.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning-color);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .stat-change.positive {
+        color: var(--success-color);
+    }
+
+    .stat-change.negative {
+        color: var(--danger-color);
+    }
+
+    /* Modals */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1050;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 0.5rem;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+    }
+
+    .modal.active .modal-content {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid #e3e6f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.25rem;
+        color: var(--secondary-color);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+        background: #f8f9fc;
+        color: var(--dark-color);
+    }
+
+    .modal-body {
+        padding: 1.25rem;
+    }
+
+    .modal-footer {
+        padding: 1.25rem;
+        border-top: 1px solid #e3e6f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 2000;
+    }
+
+    .toast {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.2);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 300px;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .toast-icon {
+        font-size: 1.125rem;
+    }
+
+    .toast.success .toast-icon {
+        color: var(--success-color);
+    }
+
+    .toast.error .toast-icon {
+        color: var(--danger-color);
+    }
+
+    .toast.warning .toast-icon {
+        color: var(--warning-color);
+    }
+
+    .toast-message {
+        flex: 1;
+        font-size: 0.875rem;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: var(--secondary-color);
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+
+    /* Checkbox and Radio Styles */
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    /* Custom List Group */
+    #customListGroup, #scheduleGroup {
+        display: none;
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f8f9fc;
+        border-radius: 0.35rem;
+    }
+
+    /* Tab Navigation */
+    .tab-navigation {
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Tabs -->
+<div class="tab-navigation">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#compose" type="button">
+                <i class="fas fa-edit me-2"></i>Compose
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#templates" type="button">
+                <i class="fas fa-file-alt me-2"></i>Templates
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#history" type="button">
+                <i class="fas fa-history me-2"></i>History
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#analytics" type="button">
+                <i class="fas fa-chart-line me-2"></i>Analytics
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#settings" type="button">
+                <i class="fas fa-cog me-2"></i>Settings
+            </button>
+        </li>
+    </ul>
+</div>
+
+<!-- Tab Contents -->
+<div class="tab-content">
+    <!-- Compose Tab -->
+    <div class="tab-pane fade show active" id="compose">
+        <div class="compose-section">
+            <h2 class="section-title">Create New Notification</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Notification Type</label>
+                <select class="form-control">
+                    <option>Announcement</option>
+                    <option>Marketing</option>
+                    <option>Security Alert</option>
+                    <option>System Update</option>
+                    <option>Performance Report</option>
+                    <option>Payment Reminder</option>
+                    <option>Onboarding</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Recipients</label>
+                <div class="recipients-group">
+                    <label class="recipient-option">
+                        <input type="radio" name="recipient" id="allUsers" checked>
+                        <span>All Users</span>
+                    </label>
+                    <label class="recipient-option">
+                        <input type="radio" name="recipient" id="activeUsers">
+                        <span>Active Investors</span>
+                    </label>
+                    <label class="recipient-option">
+                        <input type="radio" name="recipient" id="newUsers">
+                        <span>New Users</span>
+                    </label>
+                    <label class="recipient-option">
+                        <input type="radio" name="recipient" id="premiumUsers">
+                        <span>Premium Members</span>
+                    </label>
+                    <label class="recipient-option">
+                        <input type="radio" name="recipient" id="customList">
+                        <span>Custom List</span>
+                    </label>
+                </div>
+                <div id="customListGroup">
+                    <label class="form-label">Enter Email Addresses (comma separated)</label>
+                    <textarea class="form-control" rows="3" placeholder="user1@example.com, user2@example.com, ..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" class="form-control" id="notificationSubject" placeholder="Enter notification subject">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Message</label>
+                <textarea class="form-control" id="notificationMessage" rows="6" placeholder="Enter your message here..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Delivery Channels</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" checked>
+                            <span>Email</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox">
+                            <span>SMS</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox">
+                            <span>Push</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select class="form-control">
+                        <option>Normal</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Send Time</label>
+                <select class="form-control" id="sendTime">
+                    <option value="now">Send Now</option>
+                    <option value="schedule">Schedule</option>
+                </select>
+                <div id="scheduleGroup">
+                    <label class="form-label">Schedule Date & Time</label>
+                    <input type="datetime-local" class="form-control">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="sendNotificationBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    Send Notification
+                </button>
+                <button class="btn btn-secondary" id="saveDraftBtn">
+                    <i class="fas fa-save"></i>
+                    Save as Draft
+                </button>
+                <button class="btn btn-secondary" id="previewBtn">
+                    <i class="fas fa-eye"></i>
+                    Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Templates Tab -->
+    <div class="tab-pane fade" id="templates">
+        <div class="compose-section" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <h2 class="section-title" style="margin-bottom: 0;">Notification Templates</h2>
+            <button class="btn btn-primary" id="createTemplateBtn">
+                <i class="fas fa-plus"></i>
+                Create Template
+            </button>
+        </div>
+        <div class="template-grid">
+            <div class="template-card" data-template-id="1">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">Welcome to FinFlow</div>
+                        <span class="template-category">Onboarding</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    Welcome to FinFlow! We're excited to have you on board. Start your investment journey with confidence and let us help you achieve your financial goals...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 1.2k uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 2d ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="template-card" data-template-id="2">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">Fund Performance Update</div>
+                        <span class="template-category">Performance</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    Your fund performance for this month is now available. View detailed insights, returns, and make informed decisions about your investments...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 856 uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 1w ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="template-card" data-template-id="3">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">Payment Reminder</div>
+                        <span class="template-category">Payment</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    This is a friendly reminder that your SIP payment is due soon. Ensure sufficient funds in your account for uninterrupted investment...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 2.3k uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 3d ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="template-card" data-template-id="4">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">Security Alert</div>
+                        <span class="template-category">Security</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    We detected unusual activity on your account. Please review your recent login attempts and secure your account immediately if needed...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 342 uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 5d ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="template-card" data-template-id="5">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">New Fund Launch</div>
+                        <span class="template-category">Marketing</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    Exciting news! We've launched a new fund focusing on emerging markets. Get early access and be among the first to invest...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 567 uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 1d ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="template-card" data-template-id="6">
+                <div class="template-header">
+                    <div>
+                        <div class="template-title">Holiday Greetings</div>
+                        <span class="template-category">Seasonal</span>
+                    </div>
+                    <button class="btn btn-icon btn-sm">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="template-preview">
+                    Wishing you a happy holiday season! May your investments grow and prosper in the coming year. Thank you for trusting FinFlow...
+                </div>
+                <div class="template-footer">
+                    <div class="template-meta">
+                        <span><i class="fas fa-users"></i> 189 uses</span>
+                        <span><i class="fas fa-clock"></i> Updated 2w ago</span>
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-secondary">Edit</button>
+                        <button class="btn btn-sm btn-primary">Use</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Tab -->
+    <div class="tab-pane fade" id="history">
+        <div class="table-container">
+            <div class="table-header">
+                <h3 class="table-title">Notification History</h3>
+                <div class="table-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search notifications...">
+                    </div>
+                    <button class="btn btn-secondary btn-sm">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                    <button class="btn btn-secondary btn-sm">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Recipients</th>
+                            <th>Sent By</th>
+                            <th>Status</th>
+                            <th>Sent At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#NOT-2847</td>
+                            <td>New Fund Launch Announcement</td>
+                            <td>Marketing</td>
+                            <td>All Users</td>
+                            <td>Admin User</td>
+                            <td><span class="status-badge sent">Sent</span></td>
+                            <td>Oct 15, 2023 10:30 AM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-secondary duplicateNotification">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2846</td>
+                            <td>Monthly Performance Report</td>
+                            <td>Performance</td>
+                            <td>Active Investors</td>
+                            <td>Admin User</td>
+                            <td><span class="status-badge sent">Sent</span></td>
+                            <td>Oct 14, 2023 04:00 PM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-secondary duplicateNotification">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2845</td>
+                            <td>SIP Payment Reminder</td>
+                            <td>Payment</td>
+                            <td>Custom List</td>
+                            <td>Support Admin</td>
+                            <td><span class="status-badge pending">Pending</span></td>
+                            <td>Oct 13, 2023 09:00 AM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-danger cancelNotification">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2844</td>
+                            <td>System Maintenance Notice</td>
+                            <td>System Update</td>
+                            <td>All Users</td>
+                            <td>Admin User</td>
+                            <td><span class="status-badge sent">Sent</span></td>
+                            <td>Oct 12, 2023 06:00 PM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-secondary duplicateNotification">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2843</td>
+                            <td>Welcome to FinFlow</td>
+                            <td>Onboarding</td>
+                            <td>New Users</td>
+                            <td>System</td>
+                            <td><span class="status-badge sent">Sent</span></td>
+                            <td>Oct 11, 2023 12:00 PM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-secondary duplicateNotification">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2842</td>
+                            <td>Security Alert - Unusual Activity</td>
+                            <td>Security</td>
+                            <td>Individual</td>
+                            <td>System</td>
+                            <td><span class="status-badge failed">Failed</span></td>
+                            <td>Oct 10, 2023 03:45 AM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-primary retryNotification">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#NOT-2841</td>
+                            <td>Quarterly Newsletter</td>
+                            <td>Marketing</td>
+                            <td>Premium Members</td>
+                            <td>Marketing Admin</td>
+                            <td><span class="status-badge scheduled">Scheduled</span></td>
+                            <td>Oct 20, 2023 10:00 AM</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm btn-secondary viewNotification">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-icon btn-sm btn-danger cancelNotification">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div class="tab-pane fade" id="analytics">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3 class="chart-title">Notification Performance</h3>
+                <div class="chart-options">
+                    <button class="chart-option active" data-period="7d">7 Days</button>
+                    <button class="chart-option" data-period="30d">30 Days</button>
+                    <button class="chart-option" data-period="90d">90 Days</button>
+                </div>
+            </div>
+            <canvas id="notificationChart" height="100"></canvas>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="stat-value">71.8%</div>
+                <div class="stat-label">Average Open Rate</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>3.2% improvement</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon success">
+                        <i class="fas fa-mouse-pointer"></i>
+                    </div>
+                </div>
+                <div class="stat-value">22.6%</div>
+                <div class="stat-label">Click-Through Rate</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>1.1% decrease</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon info">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-value">2.4 min</div>
+                <div class="stat-label">Avg. Read Time</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>15s increase</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-unsubscribe"></i>
+                    </div>
+                </div>
+                <div class="stat-value">1.2%</div>
+                <div class="stat-label">Unsubscribe Rate</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>0.3% decrease</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3 class="table-title">Top Performing Notifications</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Sent</th>
+                            <th>Opened</th>
+                            <th>Clicked</th>
+                            <th>Open Rate</th>
+                            <th>CTR</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>New Fund Launch Announcement</td>
+                            <td>5,234</td>
+                            <td>4,892</td>
+                            <td>1,234</td>
+                            <td>93.5%</td>
+                            <td>25.2%</td>
+                            <td><span class="status-badge sent">Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Monthly Performance Report</td>
+                            <td>3,456</td>
+                            <td>2,876</td>
+                            <td>567</td>
+                            <td>83.2%</td>
+                            <td>19.7%</td>
+                            <td><span class="status-badge sent">Good</span></td>
+                        </tr>
+                        <tr>
+                            <td>Welcome to FinFlow</td>
+                            <td>1,234</td>
+                            <td>987</td>
+                            <td>234</td>
+                            <td>80.0%</td>
+                            <td>23.7%</td>
+                            <td><span class="status-badge sent">Good</span></td>
+                        </tr>
+                        <tr>
+                            <td>SIP Payment Reminder</td>
+                            <td>2,345</td>
+                            <td>1,567</td>
+                            <td>234</td>
+                            <td>66.8%</td>
+                            <td>14.9%</td>
+                            <td><span class="status-badge pending">Average</span></td>
+                        </tr>
+                        <tr>
+                            <td>System Maintenance Notice</td>
+                            <td>8,765</td>
+                            <td>5,432</td>
+                            <td>432</td>
+                            <td>62.0%</td>
+                            <td>8.0%</td>
+                            <td><span class="status-badge pending">Average</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-pane fade" id="settings">
+        <div class="compose-section">
+            <h2 class="section-title">Notification Settings</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Default Sender Name</label>
+                <input type="text" class="form-control" value="FinFlow Team">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Default Reply-To Email</label>
+                <input type="email" class="form-control" value="support@finflow.com">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Rate Limiting</label>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Max Emails Per Hour</label>
+                        <input type="number" class="form-control" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max SMS Per Hour</label>
+                        <input type="number" class="form-control" value="500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Delivery Channels</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Email Notifications</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>SMS Notifications</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Push Notifications</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox">
+                        <span>In-App Notifications</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Automatic Notifications</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Welcome Email</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Payment Reminders</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Security Alerts</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Performance Reports</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Unsubscribe Settings</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Include Unsubscribe Link</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox">
+                        <span>One-Click Unsubscribe</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Respect User Preferences</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Save Settings
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Template Modal -->
+<div class="modal" id="templateModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Create New Template</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Template Name</label>
+                <input type="text" class="form-control" placeholder="Enter template name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-control">
+                    <option>Onboarding</option>
+                    <option>Marketing</option>
+                    <option>Performance</option>
+                    <option>Payment</option>
+                    <option>Security</option>
+                    <option>Seasonal</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" class="form-control" placeholder="Enter default subject">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Message Template</label>
+                <textarea class="form-control" rows="8" placeholder="Enter message template..."></textarea>
+                <small style="color: var(--secondary-color); margin-top: 0.25rem; display: block;">
+                    Use variables like {{user_name}}, {{fund_name}}, etc. for dynamic content
+                </small>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary modal-close">Cancel</button>
+            <button class="btn btn-primary">Save Template</button>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal" id="previewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Notification Preview</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--dark-color);">Subject: <span id="previewSubject">New Fund Launch</span></h4>
+                <p style="color: var(--secondary-color); font-size: 0.875rem;">From: FinFlow Team <support@finflow.com></p>
+            </div>
+            <div style="border: 1px solid #e3e6f0; padding: 1.25rem; border-radius: 0.5rem;">
+                <div id="previewMessage">
+                    Dear User,<br><br>
+                    We're excited to announce the launch of our new fund focusing on emerging markets. This fund offers you the opportunity to diversify your portfolio and tap into high-growth potential markets.<br><br>
+                    Key Features:<br>
+                    - Minimum investment: $500<br>
+                    - Expected annual returns: 12-15%<br>
+                    - Risk level: Medium-High<br>
+                    - Lock-in period: 3 years<br><br>
+                    Click here to learn more and invest early.<br><br>
+                    Best regards,<br>
+                    FinFlow Team
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary modal-close">Close</button>
+            <button class="btn btn-primary">Send Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Custom recipients checkbox
+    document.getElementById('customList').addEventListener('change', function() {
+        const customListGroup = document.getElementById('customListGroup');
+        if (this.checked) {
+            customListGroup.style.display = 'block';
+            document.getElementById('allUsers').checked = false;
+            document.getElementById('activeUsers').checked = false;
+            document.getElementById('newUsers').checked = false;
+            document.getElementById('premiumUsers').checked = false;
+        } else {
+            customListGroup.style.display = 'none';
+        }
+    });
+
+    // Other recipient checkboxes
+    ['allUsers', 'activeUsers', 'newUsers', 'premiumUsers'].forEach(function(id) {
+        document.getElementById(id).addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('customList').checked = false;
+                document.getElementById('customListGroup').style.display = 'none';
+            }
+        });
+    });
+
+    // Send time dropdown
+    var sendTimeSelect = document.getElementById('sendTime');
+    if (sendTimeSelect) {
+        sendTimeSelect.addEventListener('change', function() {
+            var scheduleGroup = document.getElementById('scheduleGroup');
+            if (this.value === 'schedule') {
+                scheduleGroup.style.display = 'block';
+            } else {
+                scheduleGroup.style.display = 'none';
+            }
+        });
+    }
+
+    // Modal functionality
+    var templateModal = document.getElementById('templateModal');
+    var previewModal = document.getElementById('previewModal');
+    var createTemplateBtn = document.getElementById('createTemplateBtn');
+    var previewBtn = document.getElementById('previewBtn');
+
+    if (createTemplateBtn) {
+        createTemplateBtn.addEventListener('click', function() {
+            templateModal.classList.add('active');
+        });
+    }
+
+    if (previewBtn) {
+        previewBtn.addEventListener('click', function() {
+            var subject = document.getElementById('notificationSubject').value || 'New Fund Launch';
+            var message = document.getElementById('notificationMessage').value || "Dear User,<br><br>We're excited to announce the launch of our new fund...";
+            
+            document.getElementById('previewSubject').textContent = subject;
+            document.getElementById('previewMessage').innerHTML = message.replace(/\n/g, '<br>');
+            
+            previewModal.classList.add('active');
+        });
+    }
+
+    // Close modals
+    document.querySelectorAll('.modal-close').forEach(function(button) {
+        button.addEventListener('click', function() {
+            this.closest('.modal').classList.remove('active');
+        });
+    });
+
+    // Send notification button
+    var sendNotificationBtn = document.getElementById('sendNotificationBtn');
+    if (sendNotificationBtn) {
+        sendNotificationBtn.addEventListener('click', function() {
+            var subject = document.getElementById('notificationSubject').value;
+            var message = document.getElementById('notificationMessage').value;
+            
+            if (!subject || !message) {
+                showToast('Please fill in subject and message', 'error');
+                return;
+            }
+            
+            showToast('Notification sent successfully!', 'success');
+            
+            // Clear form
+            document.getElementById('notificationSubject').value = '';
+            document.getElementById('notificationMessage').value = '';
+        });
+    }
+
+    // Save draft button
+    var saveDraftBtn = document.getElementById('saveDraftBtn');
+    if (saveDraftBtn) {
+        saveDraftBtn.addEventListener('click', function() {
+            showToast('Notification saved as draft', 'success');
+        });
+    }
+
+    // Template card actions
+    document.querySelectorAll('.template-card').forEach(function(card) {
+        card.addEventListener('click', function(e) {
+            if (e.target.closest('.template-actions')) return;
+            
+            var templateId = this.getAttribute('data-template-id');
+            showToast('Loading template #' + templateId + '...', 'success');
+        });
+    });
+
+    // View notification buttons
+    document.querySelectorAll('.viewNotification').forEach(function(button) {
+        button.addEventListener('click', function() {
+            showToast('Opening notification details...', 'success');
+        });
+    });
+
+    // Duplicate notification buttons
+    document.querySelectorAll('.duplicateNotification').forEach(function(button) {
+        button.addEventListener('click', function() {
+            showToast('Notification duplicated successfully!', 'success');
+        });
+    });
+
+    // Cancel notification buttons
+    document.querySelectorAll('.cancelNotification').forEach(function(button) {
+        button.addEventListener('click', function() {
+            if (confirm('Are you sure you want to cancel this notification?')) {
+                showToast('Notification cancelled', 'warning');
+            }
+        });
+    });
+
+    // Retry notification buttons
+    document.querySelectorAll('.retryNotification').forEach(function(button) {
+        button.addEventListener('click', function() {
+            showToast('Retrying notification...', 'success');
+        });
+    });
+
+    // Toast notification function
+    function showToast(message, type) {
+        type = type || 'success';
+        var toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) return;
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        
+        var icon = '';
+        if (type === 'success') icon = '<i class="fas fa-check-circle toast-icon"></i>';
+        else if (type === 'error') icon = '<i class="fas fa-exclamation-circle toast-icon"></i>';
+        else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle toast-icon"></i>';
+        
+        toast.innerHTML = icon +
+            '<div class="toast-message">' + message + '</div>' +
+            '<button class="toast-close"><i class="fas fa-times"></i></button>';
+        
+        toastContainer.appendChild(toast);
+        
+        // Add close functionality
+        toast.querySelector('.toast-close').addEventListener('click', function() {
+            toast.remove();
+        });
+        
+        // Auto remove after 5 seconds
+        setTimeout(function() {
+            toast.remove();
+        }, 5000);
+    }
+
+    // Chart options
+    document.querySelectorAll('.chart-option').forEach(function(button) {
+        button.addEventListener('click', function() {
+            this.parentElement.querySelectorAll('.chart-option').forEach(function(opt) {
+                opt.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // In a real app, this would update the chart data
+            showToast('Showing ' + this.textContent + ' data', 'success');
+        });
+    });
+
+    // Initialize Notification Performance Chart
+    var chartCanvas = document.getElementById('notificationChart');
+    if (chartCanvas) {
+        var ctx = chartCanvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Sent',
+                        data: [320, 342, 328, 394, 412, 386, 401],
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Opened',
+                        data: [280, 298, 286, 342, 356, 334, 348],
+                        borderColor: 'rgba(28, 200, 138, 1)',
+                        backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Clicked',
+                        data: [65, 72, 68, 84, 89, 82, 86],
+                        borderColor: 'rgba(246, 194, 62, 1)',
+                        backgroundColor: 'rgba(246, 194, 62, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

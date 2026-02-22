@@ -1,0 +1,1151 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Users - Admin{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Additional styles for User Management Page */
+    .user-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .user-stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .user-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        opacity: 0.1;
+    }
+    
+    .user-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.25rem 2rem 0 rgba(58, 59, 69, 0.15);
+    }
+    
+    .user-stat-card.primary::before {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+    }
+    
+    .user-stat-card.success::before {
+        background: linear-gradient(135deg, #1cc88a, #13855c);
+    }
+    
+    .user-stat-card.warning::before {
+        background: linear-gradient(135deg, #f6c23e, #dda20a);
+    }
+    
+    .user-stat-card.danger::before {
+        background: linear-gradient(135deg, #e74a3b, #be2617);
+    }
+    
+    .user-stat-card .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .user-stat-card .stat-icon.primary {
+        background: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+    }
+    
+    .user-stat-card .stat-icon.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+    }
+    
+    .user-stat-card .stat-icon.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .user-stat-card .stat-icon.danger {
+        background: rgba(231, 74, 59, 0.1);
+        color: #e74a3b;
+    }
+    
+    .user-stat-card .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #5a5c69;
+        margin-bottom: 0.25rem;
+    }
+    
+    .user-stat-card .stat-label {
+        font-size: 0.85rem;
+        color: #858796;
+    }
+    
+    .user-stat-card .stat-change {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    .user-stat-card .stat-change.positive {
+        color: #1cc88a;
+    }
+    
+    .user-stat-card .stat-change.negative {
+        color: #e74a3b;
+    }
+    
+    /* Filters Section */
+    .filters-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    }
+    
+    .filters-section .filters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+    
+    .filters-section .filters-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #5a5c69;
+    }
+    
+    .filters-section .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+    
+    .filters-section .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .filters-section .filter-label {
+        font-size: 0.8rem;
+        color: #858796;
+        margin-bottom: 0.4rem;
+        font-weight: 500;
+    }
+    
+    .filters-section .filter-input, 
+    .filters-section .filter-select {
+        padding: 0.6rem 0.85rem;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        background: #f8f9fc;
+    }
+    
+    .filters-section .filter-input:focus, 
+    .filters-section .filter-select:focus {
+        outline: none;
+        border-color: #4e73df;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.1);
+    }
+    
+    .filters-section .filter-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        grid-column: 1 / -1;
+    }
+    
+    /* User Table Styles */
+    .user-table-container {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        margin-bottom: 1.5rem;
+    }
+    
+    .user-table-container .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+    
+    .user-table-container .table-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #5a5c69;
+    }
+    
+    .user-table-container .table-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .user-table-container .user-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .user-table-container .user-table th {
+        background: #f8f9fc;
+        padding: 0.85rem;
+        text-align: left;
+        font-weight: 600;
+        color: #5a5c69;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e3e6f0;
+    }
+    
+    .user-table-container .user-table td {
+        padding: 0.85rem;
+        border-bottom: 1px solid #e3e6f0;
+        font-size: 0.875rem;
+        vertical-align: middle;
+    }
+    
+    .user-table-container .user-table tr:hover {
+        background: #f8f9fc;
+    }
+    
+    .user-table-container .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .user-table-container .user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .user-table-container .user-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .user-table-container .user-name {
+        font-weight: 600;
+        color: #5a5c69;
+    }
+    
+    .user-table-container .user-email {
+        color: #858796;
+        font-size: 0.75rem;
+    }
+    
+    .user-table-container .status-badge {
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .user-table-container .status-badge.active {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+    }
+    
+    .user-table-container .status-badge.inactive {
+        background: rgba(231, 74, 59, 0.1);
+        color: #e74a3b;
+    }
+    
+    .user-table-container .status-badge.pending {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .user-table-container .kyc-badge {
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .user-table-container .kyc-badge.verified {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+    }
+    
+    .user-table-container .kyc-badge.pending {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .user-table-container .kyc-badge.rejected {
+        background: rgba(231, 74, 59, 0.1);
+        color: #e74a3b;
+    }
+    
+    .user-table-container .role-badge {
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .user-table-container .role-badge.admin {
+        background: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+    }
+    
+    .user-table-container .role-badge.user {
+        background: rgba(133, 135, 150, 0.1);
+        color: #858796;
+    }
+    
+    .user-table-container .role-badge.manager {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .user-table-container .action-buttons {
+        display: flex;
+        gap: 0.4rem;
+    }
+    
+    .user-table-container .btn-icon {
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        background: none;
+        font-size: 0.85rem;
+    }
+    
+    .user-table-container .btn-icon:hover {
+        transform: translateY(-2px);
+    }
+    
+    .user-table-container .btn-icon.primary {
+        background: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+        border: none;
+    }
+    
+    .user-table-container .btn-icon.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+        border: none;
+    }
+    
+    .user-table-container .btn-icon.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+        border: none;
+    }
+    
+    .user-table-container .btn-icon.danger {
+        background: rgba(231, 74, 59, 0.1);
+        color: #e74a3b;
+        border: none;
+    }
+    
+    .user-table-container .btn-icon.info {
+        background: rgba(54, 185, 204, 0.1);
+        color: #36b9cc;
+        border: none;
+    }
+    
+    /* Action Buttons */
+    .btn-action-sm {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.75rem;
+        border-radius: 0.25rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-action-sm:hover {
+        transform: translateY(-1px);
+    }
+    
+    .btn-action-sm.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+    }
+    
+    .btn-action-sm.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .btn-action-sm.primary {
+        background: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+    }
+    
+    .btn-action-sm.danger {
+        background: rgba(231, 74, 59, 0.1);
+        color: #e74a3b;
+    }
+    
+    /* Modal Styles */
+    .user-modal .modal-content {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .user-modal .modal-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .user-modal .modal-header .btn-close {
+        filter: invert(1);
+    }
+    
+    .user-modal .modal-body {
+        padding: 1.5rem;
+    }
+    
+    .user-modal .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e3e6f0;
+    }
+    
+    .user-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+    
+    .detail-section {
+        background: #f8f9fc;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+    
+    .detail-section .detail-title {
+        font-weight: 600;
+        color: #5a5c69;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .detail-section .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .detail-section .detail-label {
+        color: #858796;
+    }
+    
+    .detail-section .detail-value {
+        color: #5a5c69;
+        font-weight: 500;
+    }
+    
+    /* Chart Section */
+    .chart-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    }
+    
+    .chart-section .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+    
+    .chart-section .chart-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #5a5c69;
+    }
+    
+    .chart-section .chart-options {
+        display: flex;
+        gap: 0.4rem;
+    }
+    
+    .chart-section .chart-option {
+        padding: 0.4rem 0.85rem;
+        border: 1px solid #e3e6f0;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .chart-section .chart-option.active {
+        background: #4e73df;
+        color: white;
+        border-color: #4e73df;
+    }
+    
+    .chart-wrapper {
+        position: relative;
+        height: 280px;
+    }
+    
+    /* Checkbox Styles */
+    .user-checkbox {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #4e73df;
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .user-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .user-details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .user-stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filters-section .filters-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .user-table-container {
+            overflow-x: auto;
+        }
+        
+        .user-table-container .user-table {
+            min-width: 800px;
+        }
+        
+        .user-table-container .table-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="user-stats-grid">
+    <div class="user-stat-card primary">
+        <div class="stat-icon primary">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-value">{{ users|length }}</div>
+        <div class="stat-label">Total Users</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>12.5% from last month</span>
+        </div>
+    </div>
+    <div class="user-stat-card success">
+        <div class="stat-icon success">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <div class="stat-value">{{ users|selectattr('account_status', 'equalto', 'Active')|list|length }}</div>
+        <div class="stat-label">Active Users</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>8.3% from last month</span>
+        </div>
+    </div>
+    <div class="user-stat-card warning">
+        <div class="stat-icon warning">
+            <i class="fas fa-user-clock"></i>
+        </div>
+        <div class="stat-value">{{ users|selectattr('kyc_status', 'equalto', 'Pending')|list|length }}</div>
+        <div class="stat-label">KYC Pending</div>
+        <div class="stat-change negative">
+            <i class="fas fa-arrow-down"></i>
+            <span>5.2% from last month</span>
+        </div>
+    </div>
+    <div class="user-stat-card danger">
+        <div class="stat-icon danger">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="stat-value">15</div>
+        <div class="stat-label">New This Month</div>
+        <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>23.1% from last month</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <div class="filters-header">
+        <h3 class="filters-title">Filters & Search</h3>
+    </div>
+    <div class="filters-grid">
+        <div class="filter-group">
+            <label class="filter-label">Search User</label>
+            <input type="text" class="filter-input" id="searchUser" placeholder="Name, Email, or ID">
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-select" id="filterStatus">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="pending">Pending</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">KYC Status</label>
+            <select class="filter-select" id="filterKyc">
+                <option value="">All KYC</option>
+                <option value="verified">Verified</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Sort By</label>
+            <select class="filter-select" id="sortBy">
+                <option value="name">Name</option>
+                <option value="date">Registration Date</option>
+                <option value="investment">Total Investment</option>
+            </select>
+        </div>
+    </div>
+    <div class="filter-actions">
+        <button class="btn btn-primary" id="applyFilters" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+            <i class="fas fa-filter"></i> Apply Filters
+        </button>
+        <button class="btn btn-secondary" id="resetFilters" style="padding: 0.5rem 1rem; font-size: 0.875rem; background: #858796; border: none;">
+            <i class="fas fa-undo"></i> Reset
+        </button>
+    </div>
+</div>
+
+<!-- User Table -->
+<div class="user-table-container">
+    <div class="table-header">
+        <h2 class="table-title">All Users</h2>
+        <div class="table-actions">
+            <button class="btn btn-warning" id="bulkActions" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                <i class="fas fa-tasks"></i> Bulk Actions
+            </button>
+            <button class="btn btn-success" id="exportUsers" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+    <table class="user-table">
+        <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="selectAllUsers" class="user-checkbox">
+                </th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Total Investment</th>
+                <th>Join Date</th>
+                <th>Status</th>
+                <th>KYC Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user_data in users %}
+            {% set user = user_data.user %}
+            <tr>
+                <td>
+                    <input type="checkbox" class="user-checkbox user-select">
+                </td>
+                <td>
+                    <div class="user-cell">
+                        <div class="user-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            {{ user.full_name[:2]|upper }}
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">{{ user.full_name }}</span>
+                            <span class="user-email">{{ user.email }}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="role-badge {{ 'admin' if user.is_admin else 'user' }}">{{ 'Admin' if user.is_admin else 'User' }}</span>
+                </td>
+                <td>
+                    ₹{{ "{:,.2f}".format(user_data.total_investment) }}
+                </td>
+                <td>
+                    {{ user.registration_date.strftime('%d %b %Y') if user.registration_date else 'N/A' }}
+                </td>
+                <td>
+                    <span class="status-badge {{ 'active' if user.account_status == 'Active' else 'inactive' if user.account_status == 'Inactive' else 'pending' }}">
+                        {{ user.account_status }}
+                    </span>
+                </td>
+                <td>
+                    <span class="kyc-badge {{ 'verified' if user.kyc_status == 'Verified' else 'pending' if user.kyc_status == 'Pending' else 'rejected' }}">
+                        {{ user.kyc_status }}
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <!-- View Details Button -->
+                        <button class="btn-icon primary" title="View Details" onclick="viewUserDetails('{{ user.user_id }}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        
+                        <!-- Send Message Button -->
+                        <button class="btn-icon info" title="Send Message" onclick="sendMessage('{{ user.user_id }}')">
+                            <i class="fas fa-envelope"></i>
+                        </button>
+                        
+                        <!-- Edit Button -->
+                        <button class="btn-icon warning" title="Edit" onclick="editUser('{{ user.user_id }}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        
+                        <!-- Activate/Deactivate Form -->
+                        <form method="POST" action="{{ url_for('admin_users') }}" style="display: inline;">
+                            <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                            {% if user.account_status == 'Active' %}
+                            <button type="submit" name="action" value="deactivate" class="btn-icon danger" title="Deactivate">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                            {% else %}
+                            <button type="submit" name="action" value="activate" class="btn-icon success" title="Activate">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                        </form>
+                        
+                        <!-- Verify KYC Button -->
+                        {% if user.kyc_status != 'Verified' %}
+                        <form method="POST" action="{{ url_for('admin_users') }}" style="display: inline;">
+                            <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                            <button type="submit" name="action" value="verify_kyc" class="btn-icon primary" title="Verify KYC">
+                                <i class="fas fa-user-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: #858796;">
+                    <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                    No users found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- User Activity Chart -->
+<div class="chart-section">
+    <div class="chart-header">
+        <h2 class="chart-title">User Activity Overview</h2>
+        <div class="chart-options">
+            <button class="chart-option active" data-period="week">Week</button>
+            <button class="chart-option" data-period="month">Month</button>
+            <button class="chart-option" data-period="year">Year</button>
+        </div>
+    </div>
+    <div class="chart-wrapper">
+        <canvas id="activityChart"></canvas>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade user-modal" id="userDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">User Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="user-details-grid">
+                    <div class="detail-section">
+                        <div class="detail-title">Personal Information</div>
+                        <div class="detail-item">
+                            <span class="detail-label">Full Name:</span>
+                            <span class="detail-value" id="detailFullName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value" id="detailEmail">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value" id="detailPhone">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Date of Birth:</span>
+                            <span class="detail-value" id="detailDob">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-title">Account Information</div>
+                        <div class="detail-item">
+                            <span class="detail-label">User ID:</span>
+                            <span class="detail-value" id="detailUserId">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Role:</span>
+                            <span class="detail-value" id="detailRole">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value" id="detailStatus">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Join Date:</span>
+                            <span class="detail-value" id="detailJoinDate">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-title">KYC Information</div>
+                        <div class="detail-item">
+                            <span class="detail-label">KYC Status:</span>
+                            <span class="detail-value" id="detailKycStatus">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">PAN Number:</span>
+                            <span class="detail-value" id="detailPan">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Aadhaar:</span>
+                            <span class="detail-value" id="detailAadhaar">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-title">Investment Summary</div>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Investment:</span>
+                            <span class="detail-value" id="detailInvestment">$0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Current Value:</span>
+                            <span class="detail-value" id="detailCurrentValue">$0</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Returns:</span>
+                            <span class="detail-value" id="detailReturns">+0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: #858796; border: none;">Close</button>
+                <button type="button" class="btn btn-warning" id="editFromDetails">
+                    <i class="fas fa-edit"></i> Edit User
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // User data for modals
+    var usersData = {};
+    {% for user_data in users %}
+    {% set user = user_data.user %}
+    usersData["{{ user.user_id }}"] = {
+        fullName: "{{ user.full_name|default('') }}",
+        email: "{{ user.email|default('') }}",
+        phone: "{{ user.mobile|default('N/A') }}",
+        dob: "{{ user.dob|default('N/A') }}",
+        userId: "{{ user.user_id }}",
+        role: "{{ 'Admin' if user.is_admin else 'User' }}",
+        status: "{{ user.account_status|default('Pending') }}",
+        joinDate: "{{ user.registration_date.strftime('%B %d, %Y') if user.registration_date else 'N/A' }}",
+        kycStatus: "{{ user.kyc_status|default('Pending') }}",
+        pan: "{{ user.pan_number|default('N/A') }}",
+        aadhaar: "{{ '****' + user.aadhaar_number[-4:] if user.aadhaar_number else 'N/A' }}",
+        investment: {{ user_data.total_investment }},
+        currentValue: 0
+    };
+    {% endfor %}
+
+    // View User Details
+    function viewUserDetails(userId) {
+        const user = usersData[userId];
+        if (user) {
+            document.getElementById('detailFullName').textContent = user.fullName;
+            document.getElementById('detailEmail').textContent = user.email;
+            document.getElementById('detailPhone').textContent = user.phone;
+            document.getElementById('detailDob').textContent = user.dob;
+            document.getElementById('detailUserId').textContent = user.userId;
+            document.getElementById('detailRole').textContent = user.role;
+            document.getElementById('detailStatus').textContent = user.status;
+            document.getElementById('detailJoinDate').textContent = user.joinDate;
+            document.getElementById('detailKycStatus').textContent = user.kycStatus;
+            document.getElementById('detailPan').textContent = user.pan;
+            document.getElementById('detailAadhaar').textContent = user.aadhaar;
+            document.getElementById('detailInvestment').textContent = '$' + user.investment.toLocaleString();
+            document.getElementById('detailCurrentValue').textContent = '$' + user.currentValue.toLocaleString();
+            
+            const returns = user.currentValue > 0 ? ((user.currentValue - user.investment) / user.investment * 100).toFixed(1) : 0;
+            document.getElementById('detailReturns').textContent = (returns >= 0 ? '+' : '') + returns + '%';
+            document.getElementById('detailReturns').style.color = returns >= 0 ? '#1cc88a' : '#e74a3b';
+            
+            const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
+            modal.show();
+        }
+    }
+
+    // Send Message
+    function sendMessage(userId) {
+        alert('Opening message composer for user: ' + userId);
+    }
+
+    // Edit User
+    function editUser(userId) {
+        alert('Opening edit form for user: ' + userId);
+    }
+
+    // Activity Chart
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    const activityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+                {
+                    label: 'New Users',
+                    data: [12, 19, 15, 25, 22, 30, 28],
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'Active Users',
+                    data: [120, 135, 125, 145, 160, 155, 170],
+                    borderColor: '#1cc88a',
+                    backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'KYC Completed',
+                    data: [8, 12, 10, 15, 18, 20, 22],
+                    borderColor: '#f6c23e',
+                    backgroundColor: 'rgba(246, 194, 62, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: 'rgba(58, 59, 69, 0.9)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: '#e3e6f0',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Chart Period Options
+    document.querySelectorAll('.chart-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.chart-option').forEach(opt => opt.classList.remove('active'));
+            this.classList.add('active');
+            updateActivityChart(this.dataset.period);
+        });
+    });
+
+    function updateActivityChart(period) {
+        const data = {
+            week: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                newUsers: [12, 19, 15, 25, 22, 30, 28],
+                activeUsers: [120, 135, 125, 145, 160, 155, 170],
+                kycCompleted: [8, 12, 10, 15, 18, 20, 22]
+            },
+            month: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                newUsers: [85, 92, 78, 95],
+                activeUsers: [850, 920, 880, 950],
+                kycCompleted: [65, 72, 68, 75]
+            },
+            year: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                newUsers: [120, 135, 125, 145, 160, 155, 170, 165, 175, 180, 185, 190],
+                activeUsers: [1200, 1350, 1250, 1450, 1600, 1550, 1700, 1650, 1750, 1800, 1850, 1900],
+                kycCompleted: [95, 105, 98, 112, 125, 120, 130, 128, 135, 140, 145, 148]
+            }
+        };
+
+        const selectedData = data[period] || data.week;
+        activityChart.data.labels = selectedData.labels;
+        activityChart.data.datasets[0].data = selectedData.newUsers;
+        activityChart.data.datasets[1].data = selectedData.activeUsers;
+        activityChart.data.datasets[2].data = selectedData.kycCompleted;
+        activityChart.update();
+    }
+
+    // Select All Users
+    document.getElementById('selectAllUsers').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.user-select');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+
+    // Search Functionality
+    document.getElementById('searchUser').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.user-table tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // Apply Filters
+    document.getElementById('applyFilters').addEventListener('click', function() {
+        const statusFilter = document.getElementById('filterStatus').value;
+        const kycFilter = document.getElementById('filterKyc').value;
+        
+        const rows = document.querySelectorAll('.user-table tbody tr');
+        
+        rows.forEach(row => {
+            let show = true;
+            
+            if (statusFilter) {
+                const status = row.querySelector('.status-badge');
+                if (status && !status.classList.contains(statusFilter)) {
+                    show = false;
+                }
+            }
+            
+            if (kycFilter) {
+                const kyc = row.querySelector('.kyc-badge');
+                if (kyc && !kyc.classList.contains(kycFilter)) {
+                    show = false;
+                }
+            }
+            
+            row.style.display = show ? '' : 'none';
+        });
+    });
+
+    // Reset Filters
+    document.getElementById('resetFilters').addEventListener('click', function() {
+        document.querySelectorAll('.filter-input, .filter-select').forEach(input => {
+            input.value = '';
+        });
+        
+        const rows = document.querySelectorAll('.user-table tbody tr');
+        rows.forEach(row => {
+            row.style.display = '';
+        });
+    });
+
+    // Bulk Actions
+    document.getElementById('bulkActions').addEventListener('click', function() {
+        const selectedUsers = document.querySelectorAll('.user-select:checked');
+        if (selectedUsers.length === 0) {
+            alert('Please select users for bulk actions');
+            return;
+        }
+        alert('Performing bulk actions on ' + selectedUsers.length + ' users...');
+    });
+
+    // Export Users
+    document.getElementById('exportUsers').addEventListener('click', function() {
+        alert('Exporting user data...');
+    });
+</script>
+{% endblock %}

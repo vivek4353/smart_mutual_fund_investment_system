@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Mutual Fund - Invest Smart. Grow Your Wealth{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.95), rgba(59, 130, 246, 0.9));
+    padding: 100px 20px;
+    text-align: center;
+    color: white;
+}
+.hero-content { max-width: 800px; margin: 0 auto; }
+.hero h1 { font-size: 52px; margin-bottom: 20px; }
+.hero .tagline { font-size: 24px; margin-bottom: 40px; }
+.hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.hero-buttons .btn { padding: 15px 35px; font-size: 16px; }
+.stats-section { background: white; padding: 50px 20px; }
+.stats-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; text-align: center; }
+.stat-item { padding: 20px; }
+.stat-item i { font-size: 40px; color: var(--secondary-color); margin-bottom: 15px; }
+.stat-item .number { font-size: 36px; font-weight: bold; color: var(--primary-color); }
+.stat-item .label { color: var(--gray); }
+.featured-section { padding: 80px 20px; }
+.section-header { text-align: center; margin-bottom: 50px; }
+.section-header h2 { font-size: 36px; color: var(--dark-color); margin-bottom: 15px; }
+.section-header p { color: var(--gray); font-size: 18px; }
+.funds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+.fund-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s; }
+.fund-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+.fund-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+.fund-name { font-size: 18px; font-weight: 600; color: var(--dark-color); margin-bottom: 5px; }
+.fund-category { display: inline-block; padding: 4px 12px; background: #e0e7ff; color: var(--primary-color); border-radius: 20px; font-size: 12px; font-weight: 600; }
+.fund-nav { text-align: right; }
+.fund-nav .label { font-size: 12px; color: var(--gray); }
+.fund-nav .value { font-size: 20px; font-weight: bold; color: var(--dark-color); }
+.fund-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; margin: 15px 0; }
+.fund-detail-item .label { font-size: 12px; color: var(--gray); }
+.fund-detail-item .value { font-size: 16px; font-weight: 600; color: var(--dark-color); }
+.fund-detail-item .value.positive { color: var(--accent-color); }
+.fund-detail-item .value.negative { color: var(--danger-color); }
+.risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.risk-low { background: #d1fae5; color: #065f46; }
+.risk-moderate { background: #fef3c7; color: #92400e; }
+.risk-high { background: #fee2e2; color: #991b1b; }
+.risk-very-high { background: #fecaca; color: #7f1d1d; }
+.fund-card .btn { width: 100%; margin-top: 10px; }
+.why-choose-section { background: white; padding: 80px 20px; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+.feature-card { text-align: center; padding: 40px 30px; border-radius: 15px; background: var(--light-color); transition: all 0.3s; }
+.feature-card:hover { transform: translateY(-5px); background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+.feature-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+.feature-icon i { font-size: 32px; color: white; }
+.feature-card h3 { font-size: 20px; margin-bottom: 10px; color: var(--dark-color); }
+.feature-card p { color: var(--gray); line-height: 1.6; }
+.how-it-works-section { padding: 80px 20px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); }
+.how-it-works-section .section-header h2, .how-it-works-section .section-header p { color: white; }
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+.step-card { text-align: center; padding: 30px; background: rgba(255,255,255,0.1); border-radius: 15px; backdrop-filter: blur(10px); color: white; }
+.step-number { width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: var(--primary-color); margin: 0 auto 20px; }
+.step-card h3 { font-size: 20px; margin-bottom: 10px; }
+.step-card p { opacity: 0.9; line-height: 1.6; }
+.calculator-section { padding: 80px 20px; }
+.calculator-container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+.calculator-result { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; padding: 30px; border-radius: 15px; text-align: center; margin-top: 30px; }
+.calculator-result .amount { font-size: 42px; font-weight: bold; margin: 15px 0; }
+.calculator-result .details { font-size: 14px; opacity: 0.9; }
+.testimonials-section { background: white; padding: 80px 20px; }
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+.testimonial-card { background: var(--light-color); padding: 30px; border-radius: 15px; }
+.testimonial-text { font-style: italic; color: var(--gray); line-height: 1.8; margin-bottom: 20px; }
+.testimonial-author { display: flex; align-items: center; gap: 15px; }
+.testimonial-avatar { width: 50px; height: 50px; background: var(--secondary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; }
+.testimonial-info h4 { font-size: 16px; color: var(--dark-color); }
+.testimonial-rating { color: #fbbf24; }
+.security-section { padding: 60px 20px; background: var(--light-color); }
+.security-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 50px; }
+.security-item { display: flex; align-items: center; gap: 15px; }
+.security-item i { font-size: 32px; color: var(--accent-color); }
+.security-item span { font-weight: 500; color: var(--dark-color); }
+.cta-section { padding: 80px 20px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); text-align: center; color: white; }
+.cta-section h2 { font-size: 36px; margin-bottom: 20px; }
+.cta-section p { font-size: 18px; margin-bottom: 30px; opacity: 0.95; }
+.cta-section .btn { background: white; color: var(--primary-color); padding: 15px 40px; font-size: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Invest Smart. Grow Your Wealth Securely.</h1>
+        <p class="tagline">Expert-managed mutual funds to help you achieve your financial goals with confidence.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('funds') if session.get('user_id') else url_for('register') }}" class="btn btn-primary">
+                <i class="fas fa-search"></i> Explore Funds
+            </a>
+            <a href="{{ url_for('register') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white;">
+                <i class="fas fa-user-plus"></i> Register Now
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="stats-container">
+        <div class="stat-item">
+            <i class="fas fa-users"></i>
+            <div class="number">50K+</div>
+            <div class="label">Happy Investors</div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-rupee-sign"></i>
+            <div class="number">₹500Cr+</div>
+            <div class="label">Assets Under Management</div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-building"></i>
+            <div class="number">10+</div>
+            <div class="label">Top Fund Houses</div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-star"></i>
+            <div class="number">4.8/5</div>
+            <div class="label">User Rating</div>
+        </div>
+    </div>
+</section>
+
+<section class="featured-section">
+    <div class="section-header">
+        <h2>Top Performing Funds</h2>
+        <p>Explore our curated selection of high-performing mutual funds</p>
+    </div>
+    <div class="funds-grid">
+        {% if funds %}
+            {% for fund in funds %}
+            <div class="fund-card">
+                <div class="fund-card-header">
+                    <div>
+                        <div class="fund-name">{{ fund.fund_name }}</div>
+                        <span class="fund-category">{{ fund.category }}</span>
+                    </div>
+                    <div class="fund-nav">
+                        <div class="label">NAV</div>
+                        <div class="value">₹{{ "%.2f"|format(fund.nav) }}</div>
+                    </div>
+                </div>
+                <div class="fund-details">
+                    <div class="fund-detail-item">
+                        <div class="label">1 Year Return</div>
+                        <div class="value {% if fund.return_1yr > 0 %}positive{% else %}negative{% endif %}">{{ "%.1f"|format(fund.return_1yr) }}%</div>
+                    </div>
+                    <div class="fund-detail-item">
+                        <div class="label">Risk Level</div>
+                        <div>
+                            {% if fund.risk_level == 'Low' %}
+                            <span class="risk-badge risk-low">{{ fund.risk_level }}</span>
+                            {% elif fund.risk_level == 'Moderate' %}
+                            <span class="risk-badge risk-moderate">{{ fund.risk_level }}</span>
+                            {% elif fund.risk_level == 'High' %}
+                            <span class="risk-badge risk-high">{{ fund.risk_level }}</span>
+                            {% elif fund.risk_level == 'Very High' %}
+                            <span class="risk-badge risk-very-high">{{ fund.risk_level }}</span>
+                            {% else %}
+                            <span class="risk-badge">{{ fund.risk_level }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="fund-detail-item">
+                        <div class="label">Min Investment</div>
+                        <div class="value">₹{{ fund.min_investment }}</div>
+                    </div>
+                    <div class="fund-detail-item">
+                        <div class="label">Fund Manager</div>
+                        <div class="value">{{ fund.fund_manager }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('fund_details', fund_id=fund.fund_id) if session.get('user_id') else url_for('register') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right"></i> Invest Now
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; grid-column: 1/-1; color: var(--gray);">No funds available at the moment.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="why-choose-section" id="why-choose">
+    <div class="section-header">
+        <h2>Why Choose Smart Mutual Fund</h2>
+        <p>Experience seamless investing with our investor-first platform</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Secure Transactions</h3>
+            <p>Bank-grade security with 256-bit SSL encryption ensures all your transactions are safe and protected.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Real-Time NAV Updates</h3>
+            <p>Get live NAV updates and track your investments in real-time with our advanced dashboard.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>Easy SIP Setup</h3>
+            <p>Set up Systematic Investment Plans with just a few clicks and automate your wealth creation journey.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h3>Multiple Payment Options</h3>
+            <p>Choose from UPI, Net Banking, Debit Card, or NEFT/RTGS for seamless fund transfers.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-tachometer-alt"></i>
+            </div>
+            <h3>User-Friendly Dashboard</h3>
+            <p>Intuitive interface with detailed analytics, charts, and reports for informed decision making.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-headset"></i>
+            </div>
+            <h3>24/7 Support</h3>
+            <p>Our expert support team is available round the clock to assist you with any queries.</p>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section" id="how-it-works">
+    <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Start investing in 4 simple steps</p>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Register Account</h3>
+            <p>Create your free account by providing basic details and verify your email address.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Complete KYC</h3>
+            <p>Submit your KYC documents online. We verify them within 24 hours.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Choose Fund</h3>
+            <p>Browse through our curated list of funds and select the ones that match your goals.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h3>Invest & Track Growth</h3>
+            <p>Make your investment and track your portfolio growth in real-time.</p>
+        </div>
+    </div>
+</section>
+
+<!-- SIP Calculator Section -->
+<section class="calculator-section" id="calculator">
+    <div class="section-header">
+        <h2>SIP Calculator</h2>
+        <p>Plan your investments with our easy-to-use SIP calculator</p>
+    </div>
+    <div class="calculator-container">
+        <div class="form-group">
+            <label for="monthlyInvestment">Monthly Investment (₹)</label>
+            <input type="number" id="monthlyInvestment" class="form-control" placeholder="Enter monthly investment" value="5000" min="500">
+        </div>
+        <div class="form-group">
+            <label for="investmentDuration">Duration (Years)</label>
+            <input type="number" id="investmentDuration" class="form-control" placeholder="Enter duration in years" value="10" min="1" max="30">
+        </div>
+        <div class="form-group">
+            <label for="expectedReturn">Expected Return (%)</label>
+            <input type="number" id="expectedReturn" class="form-control" placeholder="Enter expected return rate" value="12" min="1" max="30" step="0.1">
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="calculateSIP()">
+            <i class="fas fa-calculator"></i> Calculate
+        </button>
+        <div class="calculator-result" id="calculatorResult" style="display: none;">
+            <div class="details">Estimated Returns</div>
+            <div class="amount" id="maturityAmount">₹0</div>
+            <div class="details">
+                Invested Amount: <span id="investedAmount">₹0</span><br>
+                Estimated Returns: <span id="estimatedReturns">₹0</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section" id="testimonials">
+    <div class="section-header">
+        <h2>What Our Investors Say</h2>
+        <p>Join thousands of happy investors</p>
+    </div>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="testimonial-text">
+                "Smart Mutual Fund has made investing so easy! The platform is intuitive and I can track my portfolio in real-time. Highly recommended!"
+            </div>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">RK</div>
+                <div class="testimonial-info">
+                    <h4>Rajesh Kumar</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-text">
+                "The SIP calculator helped me plan my investments perfectly. I've been investing for 2 years now and seen great returns!"
+            </div>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">SP</div>
+                <div class="testimonial-info">
+                    <h4>Priya Sharma</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-text">
+                "Excellent customer support! They helped me choose the right funds based on my financial goals. Very satisfied with the service."
+            </div>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">AM</div>
+                <div class="testimonial-info">
+                    <h4>Amit Mishra</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Security & Trust Section -->
+<section class="security-section" id="security">
+    <div class="section-header">
+        <h2>Security & Trust</h2>
+        <p>Your security is our top priority</p>
+    </div>
+    <div class="security-container">
+        <div class="security-item">
+            <i class="fas fa-lock"></i>
+            <span>SSL Secure</span>
+        </div>
+        <div class="security-item">
+            <i class="fas fa-user-shield"></i>
+            <span>Data Encryption</span>
+        </div>
+        <div class="security-item">
+            <i class="fas fa-university"></i>
+            <span>RBI Compliant (Demo)</span>
+        </div>
+        <div class="security-item">
+            <i class="fas fa-credit-card"></i>
+            <span>Secure Payment Gateway</span>
+        </div>
+        <div class="security-item">
+            <i class="fas fa-check-circle"></i>
+            <span>Verified Platform</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section" id="contact">
+    <h2>Start Your Investment Journey Today</h2>
+    <p>Join over 50,000 investors who trust Smart Mutual Fund for their wealth creation</p>
+    <a href="{{ url_for('register') }}" class="btn">
+        <i class="fas fa-user-plus"></i> Get Started Free
+    </a>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // SIP Calculator Logic
+    function calculateSIP() {
+        const monthlyInvestment = parseFloat(document.getElementById('monthlyInvestment').value);
+        const years = parseFloat(document.getElementById('investmentDuration').value);
+        const expectedReturn = parseFloat(document.getElementById('expectedReturn').value);
+        
+        if (!monthlyInvestment || !years || !expectedReturn) {
+            alert('Please fill in all fields');
+            return;
+        }
+        
+        const months = years * 12;
+        const monthlyRate = expectedReturn / 12 / 100;
+        
+        // SIP Formula: FV = P × [(1 + r)^n - 1] / r × (1 + r)
+        const futureValue = monthlyInvestment * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+        const investedAmount = monthlyInvestment * months;
+        const estimatedReturns = futureValue - investedAmount;
+        
+        document.getElementById('maturityAmount').textContent = '₹' + Math.round(futureValue).toLocaleString('en-IN');
+        document.getElementById('investedAmount').textContent = '₹' + Math.round(investedAmount).toLocaleString('en-IN');
+        document.getElementById('estimatedReturns').textContent = '₹' + Math.round(estimatedReturns).toLocaleString('en-IN');
+        
+        document.getElementById('calculatorResult').style.display = 'block';
+    }
+    
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Loading animation on page load
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
+    });
+</script>
+{% endblock %}

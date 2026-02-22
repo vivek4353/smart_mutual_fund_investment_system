@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Redeem - Smart Mutual Fund{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+    <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.05);">
+        <h2 style="color: var(--dark-color); margin-bottom: 20px;">Redeem Investment</h2>
+        
+        <div style="background: #f9fafb; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+            <p style="color: var(--gray); font-size: 14px;">Fund Name</p>
+            <p style="font-size: 18px; font-weight: 600; color: var(--dark-color);">{{ fund.fund_name }}</p>
+            <p style="color: var(--gray); font-size: 14px; margin-top: 15px;">Current NAV</p>
+            <p style="font-size: 24px; font-weight: bold; color: var(--dark-color);">₹{{ "%.2f"|format(fund.nav) }}</p>
+            <p style="color: var(--gray); font-size: 14px; margin-top: 15px;">Available Units</p>
+            <p style="font-size: 24px; font-weight: bold; color: var(--dark-color);">{{ "%.4f"|format(investment.units) }}</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('redeem', investment_id=investment.invest_id) }}">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Redeem Type</label>
+                <select name="redeem_type" class="form-control" onchange="toggleUnitsInput(this.value)">
+                    <option value="full">Redeem Full Amount</option>
+                    <option value="partial">Redeem Partial Amount</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="unitsInput" style="display: none;">
+                <label>Number of Units</label>
+                <input type="number" name="units" class="form-control" step="0.0001" max="{{ investment.units }}" placeholder="Enter units">
+            </div>
+            
+            <div style="background: #d1fae5; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+                <p style="color: var(--gray); font-size: 14px;">Estimated Redemption Amount</p>
+                <p style="font-size: 28px; font-weight: bold; color: var(--accent-color);">₹{{ "%.2f"|format(investment.units * fund.nav) }}</p>
+            </div>
+            
+            <button type="submit" class="btn btn-danger" style="width: 100%; padding: 15px; font-size: 16px;" onclick="return confirm('Are you sure you want to redeem?')">
+                <i class="fas fa-check-circle"></i> Confirm Redemption
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleUnitsInput(value) {
+    document.getElementById('unitsInput').style.display = value === 'partial' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - Smart Mutual Fund{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: var(--dark-color); font-size: 28px; margin-bottom: 30px;">Transaction History</h1>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div class="card">
+            <p style="color: var(--gray); font-size: 14px; margin-bottom: 8px;">Total Investment</p>
+            <p style="font-size: 24px; font-weight: bold; color: var(--primary-color);">₹{{ "%.2f"|format(total_investment) }}</p>
+        </div>
+        <div class="card">
+            <p style="color: var(--gray); font-size: 14px; margin-bottom: 8px;">Total Redemption</p>
+            <p style="font-size: 24px; font-weight: bold; color: var(--danger-color);">₹{{ "%.2f"|format(total_redemption) }}</p>
+        </div>
+        <div class="card">
+            <p style="color: var(--gray); font-size: 14px; margin-bottom: 8px;">Total Transactions</p>
+            <p style="font-size: 24px; font-weight: bold; color: var(--dark-color);">{{ transactions|length }}</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div style="margin-bottom: 20px;">
+            <form method="GET" action="{{ url_for('transactions') }}" style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <select name="type" class="form-control" style="width: auto;">
+                    <option value="">All Types</option>
+                    <option value="Buy">Buy</option>
+                    <option value="Redeem">Redeem</option>
+                </select>
+                <select name="status" class="form-control" style="width: auto;">
+                    <option value="">All Status</option>
+                    <option value="Success">Success</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Pending">Pending</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+        
+        {% if transactions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Fund Name</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Units</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.reference_id }}</td>
+                        <td>{{ transaction.fund.fund_name }}</td>
+                        <td><span class="badge {{ 'badge-success' if transaction.transaction_type == 'Buy' else 'badge-danger' }}">{{ transaction.transaction_type }}</span></td>
+                        <td>₹{{ "%.2f"|format(transaction.amount) }}</td>
+                        <td>{{ "%.4f"|format(transaction.units) }}</td>
+                        <td><span class="badge {{ 'badge-success' if transaction.status == 'Success' else 'badge-warning' if transaction.status == 'Pending' else 'badge-danger' }}">{{ transaction.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px;">
+            <i class="fas fa-history" style="font-size: 60px; color: #d1d5db; margin-bottom: 20px;"></i>
+            <h3 style="color: var(--dark-color); margin-bottom: 10px;">No Transactions Yet</h3>
+            <p style="color: var(--gray);">Your transaction history will appear here</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

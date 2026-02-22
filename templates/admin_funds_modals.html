@@ -1,0 +1,237 @@
+<!-- Add Fund Modal -->
+<div class="modal fade" id="addFundModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Add New Fund</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addFundForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Name *</label>
+                            <input type="text" class="form-control" id="fundName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Code *</label>
+                            <input type="text" class="form-control" id="fundCode" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" id="fundCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Equity">Equity</option>
+                                <option value="Debt">Debt</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="Liquid">Liquid</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Risk Level *</label>
+                            <select class="form-select" id="riskLevel" required>
+                                <option value="">Select Risk Level</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Manager *</label>
+                            <input type="text" class="form-control" id="fundManager" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">NAV *</label>
+                            <input type="number" class="form-control" id="nav" step="0.01" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">1 Year Returns (%)</label>
+                            <input type="number" class="form-control" id="returns1y" step="0.1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">3 Year Returns (%)</label>
+                            <input type="number" class="form-control" id="returns3y" step="0.1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">5 Year Returns (%)</label>
+                            <input type="number" class="form-control" id="returns5y" step="0.1">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expense Ratio (%)</label>
+                            <input type="number" class="form-control" id="expenseRatio" step="0.01">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Minimum Investment ($)</label>
+                            <input type="number" class="form-control" id="minInvestment" step="100" value="1000">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">SIP Minimum ($)</label>
+                            <input type="number" class="form-control" id="sipMinimum" step="100" value="100">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Type</label>
+                            <select class="form-select" id="fundType">
+                                <option value="Open-ended">Open-ended</option>
+                                <option value="Close-ended">Close-ended</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveFund()"><i class="fas fa-save me-2"></i>Save Fund</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Fund Modal -->
+<div class="modal fade" id="editFundModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Fund</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editFundForm">
+                    <input type="hidden" id="editFundId">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Name *</label>
+                            <input type="text" class="form-control" id="editFundName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Code *</label>
+                            <input type="text" class="form-control" id="editFundCode" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" id="editFundCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Equity">Equity</option>
+                                <option value="Debt">Debt</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="Liquid">Liquid</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Risk Level *</label>
+                            <select class="form-select" id="editRiskLevel" required>
+                                <option value="">Select Risk Level</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fund Manager</label>
+                            <input type="text" class="form-control" id="editFundManager">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">NAV *</label>
+                            <input type="number" class="form-control" id="editNav" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="editStatus">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" onclick="updateFund()"><i class="fas fa-save me-2"></i>Update Fund</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update NAV Modal -->
+<div class="modal fade" id="updateNavModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <h5 class="modal-title"><i class="fas fa-sync me-2"></i>Update NAV</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Fund Name</label>
+                        <input type="text" class="form-control" id="navFundName" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Current NAV</label>
+                        <input type="text" class="form-control" id="currentNav" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New NAV *</label>
+                        <input type="number" class="form-control" id="newNav" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Update Date *</label>
+                        <input type="date" class="form-control" id="navDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Update Reason</label>
+                        <textarea class="form-control" id="navReason" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="saveNavUpdate()"><i class="fas fa-sync me-2"></i>Update NAV</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Fund Modal -->
+<div class="modal fade" id="viewFundModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-eye me-2"></i>Fund Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>Fund Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td width="30%"><strong>Fund Name:</strong></td><td id="viewFundName">-</td></tr>
+                            <tr><td><strong>Fund Code:</strong></td><td id="viewFundCode">-</td></tr>
+                            <tr><td><strong>Category:</strong></td><td id="viewCategory">-</td></tr>
+                            <tr><td><strong>Risk Level:</strong></td><td id="viewRisk">-</td></tr>
+                            <tr><td><strong>Fund Manager:</strong></td><td id="viewManager">-</td></tr>
+                            <tr><td><strong>NAV:</strong></td><td id="viewNav">-</td></tr>
+                            <tr><td><strong>Expense Ratio:</strong></td><td id="viewExpense">-</td></tr>
+                            <tr><td><strong>Minimum Investment:</strong></td><td id="viewMinInvest">-</td></tr>
+                            <tr><td><strong>SIP Minimum:</strong></td><td id="viewSipMin">-</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Performance</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2"><span>1 Year:</span><strong class="text-success" id="viewReturn1Y">-</strong></div>
+                                <div class="d-flex justify-content-between mb-2"><span>3 Year:</span><strong class="text-success" id="viewReturn3Y">-</strong></div>
+                                <div class="d-flex justify-content-between mb-2"><span>5 Year:</span><strong class="text-success" id="viewReturn5Y">-</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="viewFundId">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning" onclick="editFundFromView()"><i class="fas fa-edit me-2"></i>Edit Fund</button>
+            </div>
+        </div>
+    </div>
+</div>

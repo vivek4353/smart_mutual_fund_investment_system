@@ -1,0 +1,692 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Funds - Smart Mutual Fund{% endblock %}
+
+{% block page_title %}Manage Funds{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fund Icon Styles */
+    .fund-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        font-size: 0.9rem;
+    }
+    
+    .fund-icon.equity, .fund-icon.ELSS { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .fund-icon.debt { background: linear-gradient(135deg, #1cc88a, #2dd4bf); }
+    .fund-icon.hybrid { background: linear-gradient(135deg, #f6c23e, #fbbf24); }
+    .fund-icon.liquid { background: linear-gradient(135deg, #36b9cc, #67e8f9); }
+    
+    /* Category Badge */
+    .category-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .category-badge.equity, .category-badge.ELSS {
+        background: rgba(78, 115, 223, 0.1);
+        color: var(--primary-color);
+    }
+    
+    .category-badge.debt {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+    
+    .category-badge.hybrid {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning-color);
+    }
+    
+    .category-badge.liquid {
+        background: rgba(54, 185, 204, 0.1);
+        color: var(--info-color);
+    }
+    
+    /* Risk Badge */
+    .risk-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .risk-low {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+    
+    .risk-medium, .risk-moderate {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning-color);
+    }
+    
+    .risk-high, .risk-very high {
+        background: rgba(231, 74, 59, 0.1);
+        color: var(--danger-color);
+    }
+    
+    /* Action Buttons */
+    .btn-icon {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-icon:hover {
+        transform: scale(1.1);
+    }
+    
+    .btn-icon.primary {
+        background: rgba(78, 115, 223, 0.1);
+        color: var(--primary-color);
+    }
+    
+    .btn-icon.success {
+        background: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+    
+    .btn-icon.warning {
+        background: rgba(246, 194, 62, 0.1);
+        color: var(--warning-color);
+    }
+    
+    .btn-icon.danger {
+        background: rgba(231, 74, 59, 0.1);
+        color: var(--danger-color);
+    }
+    
+    .btn-icon.info {
+        background: rgba(54, 185, 204, 0.1);
+        color: var(--info-color);
+    }
+    
+    /* Notification Styles */
+    .notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 3000;
+        min-width: 250px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        animation: slideIn 0.3s ease;
+    }
+    
+    .notification.success {
+        background: var(--success-color);
+    }
+    
+    .notification.error {
+        background: var(--danger-color);
+    }
+    
+    .notification.warning {
+        background: var(--warning-color);
+        color: var(--dark-color);
+    }
+    
+    .notification.info {
+        background: var(--info-color);
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+    }
+    
+    /* Fund Filters */
+    .fund-filters {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--secondary-color);
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #d1d3e2;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1"><i class="fas fa-chart-pie me-2 text-primary"></i>Manage Funds</h4>
+        <p class="text-muted mb-0">Manage and monitor all mutual funds</p>
+    </div>
+    <div>
+        <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#addFundModal" style="background: linear-gradient(135deg, var(--primary-color), #667eea); color: white; border: none; border-radius: 25px; padding: 10px 25px;">
+            <i class="fas fa-plus me-2"></i>Add New Fund
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+{% set total_funds = funds|length %}
+{% set total_aum_val = total_aum if total_aum else 0 %}
+{% set avg_returns_val = avg_returns if avg_returns else 0 %}
+{% set total_investors_val = total_investors if total_investors else 0 %}
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="card-title">Total Funds</div>
+                    <div class="card-value">{{ total_funds }}</div>
+                </div>
+                <div class="card-icon primary">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="card-title">Total AUM</div>
+                    <div class="card-value">₹{{ "%.1f"|format(total_aum_val / 10000000) }}Cr</div>
+                </div>
+                <div class="card-icon success">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="card-title">Total Investors</div>
+                    <div class="card-value">{{ total_investors_val }}</div>
+                </div>
+                <div class="card-icon warning">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="card-title">Avg. Returns</div>
+                    <div class="card-value">{{ "%.1f"|format(avg_returns_val) }}%</div>
+                </div>
+                <div class="card-icon info">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+{% set equity_count = funds|selectattr('category', 'equalto', 'Equity')|list|length %}
+{% set debt_count = funds|selectattr('category', 'equalto', 'Debt')|list|length %}
+{% set hybrid_count = funds|selectattr('category', 'equalto', 'Hybrid')|list|length %}
+{% set elss_count = funds|selectattr('category', 'equalto', 'ELSS')|list|length %}
+{% set liquid_count = funds|selectattr('category', 'equalto', 'Liquid')|list|length %}
+
+<div class="tab-navigation">
+    <ul class="nav nav-tabs" id="fundTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">
+                All Funds (<span id="allCount">{{ total_funds }}</span>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="equity-tab" data-bs-toggle="tab" data-bs-target="#equity" type="button">
+                Equity (<span id="equityCount">{{ equity_count + elss_count }}</span>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="debt-tab" data-bs-toggle="tab" data-bs-target="#debt" type="button">
+                Debt (<span id="debtCount">{{ debt_count }}</span>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hybrid-tab" data-bs-toggle="tab" data-bs-target="#hybrid" type="button">
+                Hybrid (<span id="hybridCount">{{ hybrid_count }}</span>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="liquid-tab" data-bs-toggle="tab" data-bs-target="#liquid" type="button">
+                Liquid (<span id="liquidCount">{{ liquid_count }}</span>)
+            </button>
+        </li>
+    </ul>
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="fund-filters">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" class="form-control" placeholder="Search funds..." id="searchInput">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" id="statusFilter" onchange="filterByStatus(this.value)">
+                <option value="Active" {{ 'selected' if request.args.get('status') == 'Active' or not request.args.get('status') }}>Active Funds</option>
+                <option value="Inactive" {{ 'selected' if request.args.get('status') == 'Inactive' }}>Inactive Funds</option>
+                <option value="all" {{ 'selected' if request.args.get('status') == 'all' }}>All Funds</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" id="riskFilter">
+                <option value="">All Risk Levels</option>
+                <option value="low">Low Risk</option>
+                <option value="medium">Medium Risk</option>
+                <option value="moderate">Moderate Risk</option>
+                <option value="high">High Risk</option>
+                <option value="very high">Very High Risk</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" id="sortBy">
+                <option value="name">Sort by Name</option>
+                <option value="nav">Sort by NAV</option>
+                <option value="returns">Sort by Returns</option>
+                <option value="aum">Sort by AUM</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-success" onclick="exportData()">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+            <button class="btn btn-danger" onclick="bulkDelete()">
+                <i class="fas fa-trash me-2"></i>Bulk Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterByStatus(status) {
+    window.location.href = '{{ url_for("admin_funds") }}?status=' + status;
+}
+</script>
+
+<!-- Tab Content -->
+<div class="tab-content" id="fundTabContent">
+    <!-- All Funds Tab -->
+    <div class="tab-pane fade show active" id="all" role="tabpanel">
+        <div class="data-table">
+            <div class="table-header">
+                <h5>All Funds</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" class="form-check-input" id="selectAll">
+                            </th>
+                            <th>Fund Name</th>
+                            <th>Category</th>
+                            <th>Risk</th>
+                            <th>NAV</th>
+                            <th>1Y Returns</th>
+                            <th>3Y Returns</th>
+                            <th>Min Investment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fundsTableBody">
+                        {% if funds %}
+                        {% for fund in funds %}
+                        <tr class="fund-row" data-category="{{ fund.category|lower }}" data-risk="{{ fund.risk_level|lower }}" data-fund-id="{{ fund.fund_id }}">
+                            <td><input type="checkbox" class="form-check-input fund-checkbox"></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="fund-icon {{ fund.category|lower }} me-3">
+                                        {{ fund.fund_name[:2]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ fund.fund_name }}</strong>
+                                        <br><small class="text-muted">{{ fund.fund_code if fund.fund_code else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="category-badge {{ fund.category|lower }}">{{ fund.category }}</span></td>
+                            <td><span class="risk-badge risk-{{ fund.risk_level|lower }}">{{ fund.risk_level }}</span></td>
+                            <td><strong>₹{{ "%.2f"|format(fund.nav) }}</strong></td>
+                            <td class="{% if fund.return_1yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%
+                            </td>
+                            <td class="{% if fund.return_3yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_3yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_3yr) }}%
+                            </td>
+                            <td>₹{{ "%.0f"|format(fund.min_investment) }}</td>
+                            <td>
+                                {% if fund.status == 'Active' %}
+                                <span class="badge bg-success">{{ fund.status }}</span>
+                                {% else %}
+                                <span class="badge bg-danger">{{ fund.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon primary" title="View Details" onclick="viewFund('{{ fund.fund_id }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn-icon success" title="Update NAV" onclick="updateNav('{{ fund.fund_id }}')">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                    <button class="btn-icon warning" title="Edit" onclick="editFund('{{ fund.fund_id }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon danger" title="Delete" onclick="deleteFund('{{ fund.fund_id }}', '{{ fund.fund_name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">No funds found</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Equity Tab -->
+    <div class="tab-pane fade" id="equity" role="tabpanel">
+        <div class="data-table">
+            <div class="table-header">
+                <h5>Equity & ELSS Funds</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fund Name</th>
+                            <th>NAV</th>
+                            <th>1Y Returns</th>
+                            <th>Risk</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equityTableBody">
+                        {% set equity_funds = funds|selectattr('category', 'in', ['Equity', 'ELSS'])|list %}
+                        {% if equity_funds %}
+                        {% for fund in equity_funds %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="fund-icon {{ fund.category|lower }} me-3">
+                                        {{ fund.fund_name[:2]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ fund.fund_name }}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₹{{ "%.2f"|format(fund.nav) }}</td>
+                            <td class="{% if fund.return_1yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%
+                            </td>
+                            <td><span class="risk-badge risk-{{ fund.risk_level|lower }}">{{ fund.risk_level }}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon primary" onclick="viewFund('{{ fund.fund_id }}')"><i class="fas fa-eye"></i></button>
+                                    <button class="btn-icon warning" onclick="editFund('{{ fund.fund_id }}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon danger" onclick="deleteFund('{{ fund.fund_id }}', '{{ fund.fund_name }}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No equity funds found</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Debt Tab -->
+    <div class="tab-pane fade" id="debt" role="tabpanel">
+        <div class="data-table">
+            <div class="table-header">
+                <h5>Debt Funds</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fund Name</th>
+                            <th>NAV</th>
+                            <th>1Y Returns</th>
+                            <th>Risk</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debtTableBody">
+                        {% set debt_funds = funds|selectattr('category', 'equalto', 'Debt')|list %}
+                        {% if debt_funds %}
+                        {% for fund in debt_funds %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="fund-icon debt me-3">
+                                        {{ fund.fund_name[:2]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ fund.fund_name }}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₹{{ "%.2f"|format(fund.nav) }}</td>
+                            <td class="{% if fund.return_1yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%
+                            </td>
+                            <td><span class="risk-badge risk-{{ fund.risk_level|lower }}">{{ fund.risk_level }}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon primary" onclick="viewFund('{{ fund.fund_id }}')"><i class="fas fa-eye"></i></button>
+                                    <button class="btn-icon warning" onclick="editFund('{{ fund.fund_id }}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon danger" onclick="deleteFund('{{ fund.fund_id }}', '{{ fund.fund_name }}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No debt funds found</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hybrid Tab -->
+    <div class="tab-pane fade" id="hybrid" role="tabpanel">
+        <div class="data-table">
+            <div class="table-header">
+                <h5>Hybrid Funds</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fund Name</th>
+                            <th>NAV</th>
+                            <th>1Y Returns</th>
+                            <th>Risk</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hybridTableBody">
+                        {% set hybrid_funds = funds|selectattr('category', 'equalto', 'Hybrid')|list %}
+                        {% if hybrid_funds %}
+                        {% for fund in hybrid_funds %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="fund-icon hybrid me-3">
+                                        {{ fund.fund_name[:2]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ fund.fund_name }}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₹{{ "%.2f"|format(fund.nav) }}</td>
+                            <td class="{% if fund.return_1yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%
+                            </td>
+                            <td><span class="risk-badge risk-{{ fund.risk_level|lower }}">{{ fund.risk_level }}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon primary" onclick="viewFund('{{ fund.fund_id }}')"><i class="fas fa-eye"></i></button>
+                                    <button class="btn-icon warning" onclick="editFund('{{ fund.fund_id }}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon danger" onclick="deleteFund('{{ fund.fund_id }}', '{{ fund.fund_name }}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hybrid funds found</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Liquid Tab -->
+    <div class="tab-pane fade" id="liquid" role="tabpanel">
+        <div class="data-table">
+            <div class="table-header">
+                <h5>Liquid Funds</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fund Name</th>
+                            <th>NAV</th>
+                            <th>1Y Returns</th>
+                            <th>Risk</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liquidTableBody">
+                        {% set liquid_funds = funds|selectattr('category', 'equalto', 'Liquid')|list %}
+                        {% if liquid_funds %}
+                        {% for fund in liquid_funds %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="fund-icon liquid me-3">
+                                        {{ fund.fund_name[:2]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ fund.fund_name }}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₹{{ "%.2f"|format(fund.nav) }}</td>
+                            <td class="{% if fund.return_1yr > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if fund.return_1yr > 0 %}+{% endif %}{{ "%.1f"|format(fund.return_1yr) }}%
+                            </td>
+                            <td><span class="risk-badge risk-{{ fund.risk_level|lower }}">{{ fund.risk_level }}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon primary" onclick="viewFund('{{ fund.fund_id }}')"><i class="fas fa-eye"></i></button>
+                                    <button class="btn-icon warning" onclick="editFund('{{ fund.fund_id }}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon danger" onclick="deleteFund('{{ fund.fund_id }}', '{{ fund.fund_name }}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No liquid funds found</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Charts -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="chart-container">
+            <h5>Fund Performance Comparison</h5>
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="chart-container">
+            <h5>Fund Distribution by Category</h5>
+            <canvas id="aumChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+{% include 'admin_funds_modals.html' %}
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
